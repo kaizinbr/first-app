@@ -12,7 +12,7 @@ interface GradientBackgroundColorResult extends BackgroundColorResult {
     palette: [string, string, string];
 }
 
-const FALLBACK_COLOR = "#8065ef";
+const FALLBACK_COLOR = "gray";
 const TARGET_BACKGROUND_LUMINANCE = 0.22;
 const MIN_WHITE_CONTRAST = 4.5;
 
@@ -388,11 +388,13 @@ export function selectBackgroundColor(
     };
 }
 
-export function selectAlbumColor(
-    colors: ColorThiefColorData[],
-) {
+export function selectAlbumColor(colors: ColorThiefColorData[]) {
     if (!colors || colors.length === 0) {
-        return { background: FALLBACK_COLOR, hex: FALLBACK_COLOR, textColor: "#ffffff" };
+        return {
+            background: FALLBACK_COLOR,
+            hex: FALLBACK_COLOR,
+            textColor: "#ffffff",
+        };
     }
 
     if (colors[0].hex === "#071525") {
@@ -402,7 +404,6 @@ export function selectAlbumColor(
     const vibrant = colors.filter(
         (c) => c.hsl.s >= MIN_SATURATION_TO_TRUST_HUE,
     );
-    // console.log("Vibrant colors:", vibrant);
     const pool = vibrant.length > 0 ? vibrant : colors;
 
     let best: ColorThiefColorData | null = null;
@@ -426,11 +427,23 @@ export function selectAlbumColor(
         }
     }
 
-    if (!best) {
-        return { background: FALLBACK_COLOR, hex: FALLBACK_COLOR, textColor: "#ffffff" };
+    if (chroma(best?.hex ?? FALLBACK_COLOR).luminance() > 0.7) {
+        return {
+            background: FALLBACK_COLOR,
+            hex: FALLBACK_COLOR,
+            textColor: "#ffffff",
+        };
     }
 
-    return best
+    if (!best) {
+        return {
+            background: FALLBACK_COLOR,
+            hex: FALLBACK_COLOR,
+            textColor: "#ffffff",
+        };
+    }
+
+    return best;
 }
 
 export function selectBackgroundGradient(
@@ -487,7 +500,7 @@ export function selectBackgroundGradient(
         ? normalizeBackgroundColor(accent.hex)
         : backgroundHex;
     const palette = buildPaletteFromPair(backgroundHex, accentHex);
-    console.log("PALETA:", backgroundHex, accentHex,palette);
+    // console.log("PALETA:", backgroundHex, accentHex, palette);
 
     return {
         background: backgroundHex,
@@ -516,7 +529,6 @@ function findBestBackgroundCandidate(colors: ColorPalette) {
     return bestColor;
 }
 
-
 function pickGradientAccent(
     backgroundEntry: ColorPalette[number],
     colors: ColorPalette,
@@ -530,7 +542,11 @@ function pickGradientAccent(
         if (color === backgroundEntry) continue; // mesma entrada da paleta, não a mesma cor final
 
         // compara contra o hex CRU do background, não o normalizado
-        if (chroma.deltaE(backgroundEntry.hex, color.hex) < MIN_DELTA_E_FROM_BASE) continue;
+        if (
+            chroma.deltaE(backgroundEntry.hex, color.hex) <
+            MIN_DELTA_E_FROM_BASE
+        )
+            continue;
 
         const score = scoreGradientPair(backgroundEntry, color, index);
         if (score > bestScore) {

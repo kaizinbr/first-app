@@ -10,14 +10,16 @@ import Animated, {
     useAnimatedStyle,
     useSharedValue,
     withSpring,
-    
 } from "react-native-reanimated";
 import { useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ColorThiefColorData } from "expo-color-thief-native";
 
-import { selectBackgroundColor, selectAlbumColor } from "@/lib/util/selectRightColor";
+import {
+    selectBackgroundColor,
+    selectAlbumColor,
+} from "@/lib/util/selectRightColor";
 import { AltArrowLeftIcon } from "@solar-icons/react-native/linear/alt-arrow-left";
 import AlbumData, { AlbumExtraData } from "@/components/albuns/data";
 import FavoriteAlbumBtn from "@/components/albuns/favorite-album-btn";
@@ -32,8 +34,9 @@ import {
     saturateColor,
 } from "@/lib/util/workWithColors";
 import MoreFromArtist from "@/components/albuns/aditionals/more-from-artist";
+import { useAlbum } from "@/lib/queries/album";
 
-
+import { useBottomTabBarHeight } from "expo-router/build/layouts/TabsClient.js";
 
 export default function AlbumScreen({
     albumData,
@@ -47,6 +50,8 @@ export default function AlbumScreen({
     const insets = useSafeAreaInsets();
     const router = useRouter();
 
+    const { data: albumD, refetch } = useAlbum(albumData.id);
+
     const scrollY = useSharedValue(0);
 
     const HEADER_MAX_HEIGHT = 420; // Tamanho total da área do gradiente
@@ -54,6 +59,9 @@ export default function AlbumScreen({
     const SCROLL_DISTANCE = HEADER_MAX_HEIGHT - HEADER_MIN_HEIGHT;
 
     const mainColor = selectAlbumColor(palette).hex;
+
+    const tabBarHeight = useBottomTabBarHeight();
+    // console.log("Tab bar height:", tabBarHeight);
 
     const onScroll = useAnimatedScrollHandler((event) => {
         scrollY.value = event.contentOffset.y;
@@ -80,12 +88,11 @@ export default function AlbumScreen({
     const animatedStyle = useAnimatedStyle(() => ({
         transform: [{ scale: scale.value }],
     }));
-    
+
     const [refreshing, setRefreshing] = useState(false);
 
     return (
         <View style={styles.container}>
-
             <FixedHeader
                 data={albumData}
                 mainColor={mainColor}
@@ -100,10 +107,9 @@ export default function AlbumScreen({
                         position: "absolute",
                         left: 16,
                         right: 70,
-                        bottom: insets.bottom,
-                        zIndex: 11,
+                        bottom: tabBarHeight + 16,
+                        zIndex: 9999,
                         height: 46,
-                        
                     },
                 ]}
             >
@@ -146,31 +152,31 @@ export default function AlbumScreen({
                 showsVerticalScrollIndicator={false}
                 refreshControl={
                     <RefreshControl
-                    refreshing={refreshing}
-                    onRefresh={() => {
-                        // void refresh();
-                    }}
-                    progressViewOffset={
-                        Platform.OS === "android" ? 24 + insets.top : 0
-                    }
-                    progressBackgroundColor="#282828"
-                    colors={["#8065ef", "#8065ef"]}
-                    style={{
-                        borderWidth: 0.5,
-                        borderColor: "#56595D",
-                    }}
-                />
+                        refreshing={refreshing}
+                        onRefresh={() => {
+                            setRefreshing(true);
+                            refetch();
+                            setRefreshing(false);
+                        }}
+                        progressViewOffset={
+                            Platform.OS === "android" ? 24 + insets.top : 0
+                        }
+                        progressBackgroundColor="#282828"
+                        colors={["#8065ef", "#8065ef"]}
+                        style={{
+                            borderWidth: 0.5,
+                            borderColor: "#56595D",
+                        }}
+                    />
                 }
-
             >
                 <AlbumHeader
                     maxHeight={HEADER_MAX_HEIGHT}
                     data={albumData}
                     palette={palette}
                 />
-                
 
-                <AlbumData data={albumData}  />
+                <AlbumData data={albumData} />
 
                 <Tracklist albumTracks={albumData.tracks.items} />
                 <AlbumExtraData data={albumData} />
@@ -207,7 +213,11 @@ const styles = StyleSheet.create({
         borderBottomWidth: 1,
         borderBottomColor: "rgba(255,255,255,0.05)",
     },
-    fixedTitle: { color: "#fff", fontSize: 16, fontWeight: "bold" },
+    fixedTitle: {
+        color: "#fff",
+        fontSize: 16,
+        fontWeight: "bold",
+    },
     backButton: {
         position: "absolute",
         left: 16,
@@ -215,7 +225,7 @@ const styles = StyleSheet.create({
         width: 40,
         height: 40,
         borderRadius: 999,
-        
+
         backgroundColor: "rgba(22,23,24,0.7)",
         alignItems: "center",
         justifyContent: "center",
@@ -226,7 +236,7 @@ const styles = StyleSheet.create({
         zIndex: 11,
         width: 40,
         height: 40,
-                backgroundColor: "rgba(22,23,24,0.7)",
+        backgroundColor: "rgba(22,23,24,0.7)",
         alignItems: "center",
         justifyContent: "center",
         borderRadius: 999,

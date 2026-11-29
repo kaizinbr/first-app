@@ -42,10 +42,7 @@ export default function AlbumHeader({
                 style={[
                     styles.container,
                     {
-                        // minHeight: 300,
-                        // height: maxHeight,
                         justifyContent: "flex-end",
-                        // paddingBottom: 24,
                         backgroundColor: selectAlbumColor(palette).hex,
                     },
                 ]}
@@ -68,24 +65,11 @@ export default function AlbumHeader({
                         width: "100%",
                     }}
                 >
+                    
                     <LinearGradient
-                        colors={["transparent", selectAlbumColor(palette).hex]}
+                        colors={["transparent", selectAlbumColor(palette).hex, "transparent"]}
                         style={{
-                            height: 162,
-                            width: "100%",
-                        }}
-                    />
-                    <View
-                        style={{
-                            height: 16,
-                            width: "100%",
-                            backgroundColor: selectAlbumColor(palette).hex,
-                        }}
-                    />
-                    <LinearGradient
-                        colors={[selectAlbumColor(palette).hex, "transparent"]}
-                        style={{
-                            height: 162,
+                            height: 330,
                             width: "100%",
                         }}
                     />

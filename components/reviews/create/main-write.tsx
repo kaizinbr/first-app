@@ -121,13 +121,15 @@ export default function WriteReviewPage({
             return;
         }
 
+        console.log("Review saved successfully:", response.data);
+
         clearSession(album.id);
         router.dismissAll();
         router.replace("/(app)/(tabs)/(ahome)");
         requestAnimationFrame(() => {
             router.push({
                 pathname: `/(app)/(tabs)/(ahome)/review/[id]`,
-                params: { id: response.data.id },
+                params: { id: response.data.data.id },
             });
         });
     };

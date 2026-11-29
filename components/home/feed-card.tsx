@@ -16,7 +16,7 @@ import { ReviewWithAlbum } from "@/lib/types";
 import { getPastShortRelativeTime } from "@/lib/util/time";
 import * as Linking from "expo-linking";
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { FlagIcon } from "@solar-icons/react-native/bold/flag";
 import { ForbiddenCircleIcon } from "@solar-icons/react-native/bold/forbidden-circle";
@@ -25,6 +25,7 @@ import { TrashBinMinimalisticIcon } from "@solar-icons/react-native/bold/trash-b
 import { UserIcon } from "@solar-icons/react-native/bold/user";
 import { VinylRecordIcon } from "@solar-icons/react-native/bold/vinyl-record";
 import { MenuDotsVerticalIcon } from "@solar-icons/react-native/bold/menu-dots-vertical";
+import { TurntableMinimalisticIcon } from '@solar-icons/react-native/bold/turntable-minimalistic'
 
 import {
     BottomSheetBackdrop,
@@ -45,26 +46,26 @@ import { authClient } from "@/lib/auth-client";
 
 const MAX_PREVIEW_CHARS = 500;
 
-export default function FeedCard({
+function FeedCard({
     review,
     onRefresh,
     refreshing,
     type = "list",
+    from = "feed",
 }: {
     review: ReviewWithAlbum;
     onRefresh: () => void;
     refreshing: boolean;
     type?: "list" | "grid";
+    from?: "feed" | "profile" | "album";
 }) {
     const { data: session } = authClient.useSession();
     const router = useRouter();
 
     const insets = useSafeAreaInsets();
 
-    const width = Dimensions.get("window").width - 32; // Subtraia a margem horizontal (16 + 16)
-    const [cardWidth, setCardWidth] = useState(width / 3 - 6); // Ajuste para o espaçamento entre os cards
-    console.log(cardWidth);
-
+    const width = Dimensions.get("window").width - 32;
+    const [cardWidth, setCardWidth] = useState(width / 3 - 6); 
     const [content, setContent] = useState<{
         jsonContent: any;
         html: string;
@@ -73,6 +74,8 @@ export default function FeedCard({
     const [itsMine, setItsMine] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+
+    const [deleted, setDeleted] = useState(false);
 
     const previewContent = review.review
         ? truncateMarkdown(review.review, MAX_PREVIEW_CHARS)
@@ -126,7 +129,8 @@ export default function FeedCard({
         try {
             setIsLoading(true);
             await api.delete(`/reviews/${review.id}`);
-            onRefresh();
+            // onRefresh();
+            setDeleted(true);
             setIsLoading(false);
         } catch (error) {
             console.error("Error deleting review:", error);
@@ -143,6 +147,9 @@ export default function FeedCard({
                     style={({ pressed }) => [
                         styles.main,
                         pressed && styles.mainPressed,
+                        {
+                            display: deleted ? "none" : "flex"
+                        }
                     ]}
                     onLongPress={openSheet}
                 >
@@ -434,8 +441,9 @@ export default function FeedCard({
                                     ]}
                                     onPress={() => {
                                         router.push({
-                                            pathname:
-                                                "/(app)/create/review/tracks/[id]",
+                                            pathname: from === "profile"
+                                                ? "/(app)/(tabs)/(profile)/review/[id]"
+                                                : "/(app)/(tabs)/(ahome)/review/[id]",
                                             params: { id: review.album_id },
                                         });
                                         dismiss();
@@ -480,8 +488,9 @@ export default function FeedCard({
                             ]}
                             onPress={() => {
                                 router.push({
-                                    pathname:
-                                        "/(app)/(tabs)/(ahome)/album/[id]",
+                                    pathname: from === "profile"
+                                        ? "/(app)/(tabs)/(profile)/album/[id]"
+                                        : "/(app)/(tabs)/(ahome)/album/[id]",
                                     params: { id: review.album_id },
                                 });
                                 dismiss();
@@ -503,8 +512,33 @@ export default function FeedCard({
                             ]}
                             onPress={() => {
                                 router.push({
-                                    pathname:
-                                        "/(app)/(tabs)/(ahome)/user/[username]",
+                                    pathname: from === "profile"
+                                        ? "/(app)/(tabs)/(profile)/artist/[id]"
+                                        : "/(app)/(tabs)/(ahome)/artist/[id]",
+                                    params: { id: review.album.artists[0].id },
+                                });
+                                dismiss();
+                            }}
+                        >
+                            <TurntableMinimalisticIcon size={24} color="#eee" />
+                            <TextDefault style={styles.optText}>
+                                Ver artista
+                            </TextDefault>
+                        </Pressable>
+                        <Pressable
+                            style={({ pressed }) => [
+                                styles.optBtn,
+                                {
+                                    backgroundColor: pressed
+                                        ? "rgba(255, 255, 255, 0.05)"
+                                        : "transparent",
+                                },
+                            ]}
+                            onPress={() => {
+                                router.push({
+                                    pathname: from === "profile"
+                                        ? "/(app)/(tabs)/(profile)/user/[username]"
+                                        : "/(app)/(tabs)/(ahome)/user/[username]",
                                     params: {
                                         username: review.Profile.username,
                                     },
@@ -567,6 +601,8 @@ export default function FeedCard({
         </>
     );
 }
+
+export default memo(FeedCard)
 
 const styles = StyleSheet.create({
     main: {

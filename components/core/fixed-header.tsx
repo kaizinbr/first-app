@@ -128,6 +128,7 @@ export default function FixedHeader({
                     <FavoriteArtistBtn
                         artistData={data as ArtistResponse}
                         size={24}
+                        strokeWidth={3}
                     />
                 </View>
             ) : null}

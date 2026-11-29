@@ -1,5 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import {
+    useQuery,
+    useInfiniteQuery,
+    useQueryClient,
+    InfiniteData,
+} from "@tanstack/react-query";
 import api from "@/lib/api";
+import { Album } from "@/lib/types";
 
 export function useArtist(id: string) {
     return useQuery({
@@ -19,25 +25,62 @@ export function useArtist(id: string) {
     });
 }
 
-export function useArtistAlbuns(id: string, offset: number = 0, limit: number = 50) {
-    return useQuery({
-        queryKey: ["artist", id, "albuns"],
-        queryFn: async ({ signal }) => {
-            const { data } = await api.get(`/artists/${id}/albuns`, {
-                params: { market: "BR", offset, limit },
-                signal,
-            });
+type AlbunsPage = {
+    next: string | null;
+    page: number;
+    items: Album[];
+    total: number;
+    limit: number;
+    offset: number;
+};
 
-            const artistAlbuns = data;
-            if (!artistAlbuns) return null;
+export function useArtistAlbuns(
+    id: string,
+    offset: number = 0,
+    limit: number = 50,
+) {
+    const queryClient = useQueryClient();
+    const queryKey = ["artist", id, "albuns"];
 
-            return artistAlbuns;
+    const query = useInfiniteQuery({
+        queryKey,
+        queryFn: async ({ pageParam }) => {
+            const { data } = await api.get<AlbunsPage>(
+                `/artists/${id}/albuns`,
+                {
+                    params: { p: pageParam },
+                },
+            );
+            return data;
         },
-        staleTime: 1 * 60 * 60 * 1000, // 1h
+        initialPageParam: 1,
+        getNextPageParam: (lastPage, allPages, lastPageParam) =>
+            lastPage.next ? lastPageParam + 1 : undefined,
+        staleTime: 1000 * 60 * 60, // 1h
     });
+
+    const refresh = async () => {
+        queryClient.setQueryData<InfiniteData<AlbunsPage, number>>(
+            queryKey,
+            (old) =>
+                old
+                    ? {
+                          pages: old.pages.slice(0, 1),
+                          pageParams: old.pageParams.slice(0, 1),
+                      }
+                    : old,
+        );
+        await query.refetch();
+    };
+
+    return { ...query, refresh };
 }
 
-export function useArtistAlbunsRelative(id: string, offset: number = 0, limit: number = 50) {
+export function useArtistAlbunsRelative(
+    id: string,
+    offset: number = 0,
+    limit: number = 50,
+) {
     return useQuery({
         queryKey: ["artist", id, "albuns-relative"],
         queryFn: async ({ signal }) => {

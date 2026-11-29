@@ -1,67 +1,75 @@
-import { StyleSheet, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-import api from "@/lib/api";
 import { useEffect, useState } from "react";
-import { MinimalisticMagnifierIcon } from '@solar-icons/react-native/linear/minimalistic-magnifier'
+import { MinimalisticMagnifierIcon } from "@solar-icons/react-native/linear/minimalistic-magnifier";
+import { CloseIcon } from "@solar-icons/react-native/bold/close";
+import api from "@/lib/api";
 import { SearchResponse } from "@/lib/types";
 
 export default function SearchInput({
-    results,
     setResults,
-    type,
     setLoading,
+    setHasQuery,
     initialAlbum,
     initialArtist,
 }: {
-    results: SearchResponse | null;
     setResults: (results: SearchResponse | null) => void;
-    type: "tracks" | "artists" | "albums" | "users" | "reviews";
     setLoading: (loading: boolean) => void;
+    setHasQuery: (hasQuery: boolean) => void;
     initialAlbum?: string;
     initialArtist?: string;
 }) {
-    const [searchQuery, setSearchQuery] = useState(
-        `${initialAlbum || ""} ${initialArtist || ""}`,
-    );
+    const insets = useSafeAreaInsets();
 
-    const [album, setAlbum] = useState(initialAlbum ?? "");
-    const [artist, setArtist] = useState(initialArtist ?? "");
+    const [searchQuery, setSearchQuery] = useState(
+        `${initialAlbum || ""} ${initialArtist || ""}`.trim(),
+    );
+    const [debounced, setDebounced] = useState("");
 
     useEffect(() => {
         setSearchQuery(`${initialAlbum || ""} ${initialArtist || ""}`.trim());
     }, [initialAlbum, initialArtist]);
 
-    const [debounced, setDebounced] = useState("");
-    const insets = useSafeAreaInsets();
+    useEffect(() => {
+        setHasQuery(searchQuery.trim().length > 0);
+    }, [searchQuery]);
 
     useEffect(() => {
         const timer = setTimeout(() => {
-            setDebounced(searchQuery);
+            setDebounced(searchQuery.trim());
         }, 500);
 
         return () => clearTimeout(timer);
     }, [searchQuery]);
 
     useEffect(() => {
-        if (debounced.length === 0) return;
+        if (debounced.length === 0) {
+            setResults(null);
+            setLoading(false);
+            return;
+        }
 
-        console.log("Pesquisar por:", debounced);
+        let cancelled = false;
 
         setLoading(true);
-        api.get(`/search?q=${debounced}`)
+        api.get("/search", { params: { q: debounced } })
             .then((response) => {
-                // console.log("Resultados da pesquisa:", response.data);
-                setResults(response.data);
-                setLoading(false);
+                if (!cancelled) setResults(response.data);
             })
             .catch((error) => {
                 console.error("Erro na pesquisa:", error);
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false);
             });
+
+        return () => {
+            cancelled = true;
+        };
     }, [debounced]);
 
     return (
-        <View style={[styles.main, { paddingTop: insets.top + 16 }]}>
+        <View style={[styles.main, { paddingTop: insets.top }]}>
             <View style={styles.searchWrapper}>
                 <MinimalisticMagnifierIcon
                     color="#9c9c9c"
@@ -74,8 +82,19 @@ export default function SearchInput({
                     style={styles.searchInput}
                     onChangeText={setSearchQuery}
                     placeholderTextColor="#9c9c9c"
-                    inlineImageLeft="search"
                 />
+                {searchQuery.length > 0 && (
+                    <Pressable
+                        onPress={() => {
+                            setSearchQuery("");
+                            setDebounced("");
+                        }}
+                        hitSlop={8}
+                        style={{ marginLeft: 8, cursor: "pointer" }}
+                    >
+                        <CloseIcon color="#9c9c9c" size={18} />
+                    </Pressable>
+                )}
             </View>
         </View>
     );
@@ -83,11 +102,12 @@ export default function SearchInput({
 
 const styles = StyleSheet.create({
     main: {
-        // flex: 1,
         paddingHorizontal: 16,
+        paddingBottom: 4,
         alignItems: "center",
         justifyContent: "flex-start",
         width: "100%",
+        backgroundColor: "#161718",
     },
     searchWrapper: {
         width: "100%",
@@ -96,17 +116,13 @@ const styles = StyleSheet.create({
         borderColor: "#262626",
         backgroundColor: "#212223",
         borderRadius: 12,
-        color: "#eeeeee",
         flexDirection: "row",
         alignItems: "center",
-        // overflow: "hidden",
     },
     searchInput: {
-        width: "90%",
-        // flex: 1,
+        flex: 1,
         padding: 0,
         paddingVertical: 12,
-        // backgroundColor: "red",
         color: "#eeeeee",
     },
 });

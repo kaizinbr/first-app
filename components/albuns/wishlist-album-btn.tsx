@@ -2,9 +2,20 @@ import { useEffect, useState } from "react";
 import { Pressable, StyleSheet } from "react-native";
 
 import api from "@/lib/api";
-import { Playlist2Icon } from '@solar-icons/react-native/bold/playlist-2'
+import { Playlist2Icon } from "@solar-icons/react-native/bold/playlist-2";
+import { MusicLibraryIcon } from '@solar-icons/react-native/bold/music-library'
 import { Album } from "@/lib/types";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Animated, {
+    Extrapolation,
+    interpolate,
+    useAnimatedScrollHandler,
+    useAnimatedStyle,
+    useSharedValue,
+    withSpring,
+} from "react-native-reanimated";
+import { useBottomTabBarHeight } from "expo-router/build/layouts/TabsClient.js";
+
 
 export default function WishlistAlbumBtn({
     albumData,
@@ -18,6 +29,7 @@ export default function WishlistAlbumBtn({
     const [isWishlisted, setIsWishlisted] = useState(false);
 
     const insets = useSafeAreaInsets();
+    const tabBarHeight = useBottomTabBarHeight();
 
     useEffect(() => {
         // Verificar se o álbum é favorito do usuário
@@ -58,29 +70,49 @@ export default function WishlistAlbumBtn({
         }
     };
 
+    const scale = useSharedValue(1);
+
+    const animatedStyle = useAnimatedStyle(() => ({
+        transform: [{ scale: scale.value }],
+    }));
+
     return (
-        <Pressable
-            onPress={toggleWishlist}
-            style={({ pressed }) => [
-                styles.fav,
+        <Animated.View
+            style={[
+                animatedStyle,
                 {
-                    backgroundColor: pressed ? "#7051ED" : "#8065ef",
-                    bottom: insets.bottom,
+                    bottom: tabBarHeight + 16,
+                    position: "absolute",
+                    right: 16,
+                    zIndex: 11,
                 },
-                isWishlisted ? { backgroundColor: "#5E3BEA" } : {},
             ]}
         >
-            <Playlist2Icon size={size} color="#eee" />
-        </Pressable>
+            <Pressable
+                onPress={toggleWishlist}
+                onPressIn={() => {
+                    scale.value = withSpring(0.96);
+                }}
+                onPressOut={() => {
+                    scale.value = withSpring(1);
+                }}
+                style={({ pressed }) => [
+                    styles.fav,
+                    {
+                        backgroundColor: pressed ? "#7051ED" : "#8065ef",
+                    },
+                    isWishlisted ? { backgroundColor: "#5E3BEA" } : {},
+                ]}
+            >
+                <MusicLibraryIcon size={size} color="#eee" />
+            </Pressable>
+        </Animated.View>
     );
 }
 
 const styles = StyleSheet.create({
     fav: {
-        position: "absolute",
         // left: 16,
-        right: 16,
-        zIndex: 11,
         height: 46,
         width: 46,
         justifyContent: "center",

@@ -1,7 +1,7 @@
 import TextDefault from "@/components/core/text-core";
 import ReviewCard from "@/components/reviews/share/reviewcard"; // ajuste o path conforme seu projeto
-import { AltArrowLeftIcon } from '@solar-icons/react-native/linear/alt-arrow-left'
-import { Album, Review } from "@/lib/types";
+import { AltArrowLeftIcon } from "@solar-icons/react-native/linear/alt-arrow-left";
+import { Album, Review, ReviewWithAlbum } from "@/lib/types";
 import Feather from "@expo/vector-icons/Feather";
 import { LinkMinimalistic2Icon as LinkMinimalistic2 } from "@solar-icons/react-native/outline/link-minimalistic-2";
 import { SquareShareLineIcon as SquareShareLine } from "@solar-icons/react-native/outline/square-share-line";
@@ -12,6 +12,7 @@ import { Asset, requestPermissionsAsync } from "expo-media-library";
 import { useRouter } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { useEffect, useRef, useState } from "react";
+import type { ElementRef } from "react";
 import {
     ActivityIndicator,
     Pressable,
@@ -23,37 +24,20 @@ import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { captureRef } from "react-native-view-shot";
 
-import {
-    ColorThiefColorData,
-    getPalette
-} from "expo-color-thief-native";
+import { ColorThiefColorData, getPalette } from "expo-color-thief-native";
 
-import {
-    selectBackgroundColor
-} from "@/lib/util/selectRightColor";
+import { selectBackgroundColor } from "@/lib/util/selectRightColor";
 
 const CARD_WIDTH = 1080;
 const CARD_HEIGHT = 1920;
 
-const COLOR_OPTIONS = [
-    { key: "dominant", label: "Dominant" },
-    { key: "vibrant", label: "Vibrant" },
-    { key: "darkVibrant", label: "Dark Vibrant" },
-    { key: "lightVibrant", label: "Light Vibrant" },
-    { key: "muted", label: "Muted" },
-    { key: "darkMuted", label: "Dark Muted" },
-    { key: "lightMuted", label: "Light Muted" },
-] as const;
 
-type ColorOptionKey = (typeof COLOR_OPTIONS)[number]["key"];
 
 export default function ShareReview({
     reviewData,
-    albumData,
     palette,
 }: {
-    reviewData: Review;
-    albumData: Album;
+    reviewData: ReviewWithAlbum;
     palette: ColorThiefColorData[];
 }) {
     const insets = useSafeAreaInsets();
@@ -73,7 +57,7 @@ export default function ShareReview({
         !!reviewData.review && reviewData.review.trim().length > 0;
 
     const favoriteTracks =
-        albumData.tracks?.items?.filter((track) =>
+        reviewData.album.tracks?.items?.filter((track) =>
             reviewData.ratings?.some(
                 (rating) => rating.id === track.id && rating.favorite,
             ),
@@ -94,7 +78,7 @@ export default function ShareReview({
     const extraData =
         extraType === "comment" ? reviewData.review : selectedTrackName;
 
-    const offscreenRef = useRef<View>(null);
+    const offscreenRef = useRef<ElementRef<typeof View>>(null);
 
     const captureCard = async (): Promise<string> => {
         return captureRef(offscreenRef, {
@@ -131,13 +115,13 @@ export default function ShareReview({
 
     const textToCopy = `Avaliação de ${reviewData.Profile.name} 
     
-${albumData.name} — ${albumData.artists
+${reviewData.album.name} — ${reviewData.album.artists
         .map((artist) => artist.name)
         .join(", ")} — ${reviewData.total}/100
 
 ${reviewData.ratings
     .map((rating: any) => {
-        const track = albumData.tracks?.items?.find(
+        const track = reviewData.album.tracks?.items?.find(
             (track) => track.id === rating.id,
         );
         return `${track?.track_number}. ${track?.name || "Unknown Track"}: ${rating.value}/100 ${rating.favorite ? "✨" : ""}`;
@@ -168,8 +152,8 @@ Comentário: ${reviewData.review}`;
 
     useEffect(() => {
         const fetchColors = async () => {
-            if (albumData.images && albumData.images.length > 0) {
-                const imageUrl = albumData.images[0].url;
+            if (reviewData.album.images && reviewData.album.images.length > 0) {
+                const imageUrl = reviewData.album.images[0].url;
                 try {
                     const fetchedColors = await getPalette(imageUrl, {
                         colorCount: 8,
@@ -182,7 +166,7 @@ Comentário: ${reviewData.review}`;
             }
         };
         fetchColors();
-    }, [albumData]);
+    }, [reviewData.album]);
 
     return (
         <>
@@ -201,7 +185,7 @@ Comentário: ${reviewData.review}`;
             >
                 <ReviewCard
                     reviewData={reviewData}
-                    albumData={albumData}
+                    albumData={reviewData.album}
                     colorOne={colorOne}
                     colorTwo={colorTwo}
                     width={CARD_WIDTH}
@@ -236,7 +220,7 @@ Comentário: ${reviewData.review}`;
                     <View style={styles.previewWrapper}>
                         <ReviewCard
                             reviewData={reviewData}
-                            albumData={albumData}
+                            albumData={reviewData.album}
                             colorOne={colorOne}
                             colorTwo={colorTwo}
                             width={312}
@@ -248,6 +232,22 @@ Comentário: ${reviewData.review}`;
                     <View style={styles.colorRow}>
                         {colorsA && (
                             <View style={styles.colorGrid}>
+                                <Pressable
+                                    style={[
+                                        styles.colorSwatch,
+                                        {
+                                            backgroundColor:
+                                                selectBackgroundColor(palette)
+                                                    .background,
+                                        },
+                                    ]}
+                                    onPress={() =>
+                                        setColorOne(
+                                            selectBackgroundColor(palette)
+                                                .background,
+                                        )
+                                    }
+                                />
                                 {colorsA.map((colors: { hex: string }) => (
                                     <Pressable
                                         key={colors.hex}
@@ -520,7 +520,15 @@ const styles = StyleSheet.create({
         zIndex: 11,
         width: 40,
         height: 40,
+        backgroundColor: "rgba(22,23,24,0.7)",
+        alignItems: "center",
         justifyContent: "center",
+        borderRadius: 999,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.3,
+        shadowRadius: 4,
+        elevation: 5,
     },
     colorRow: {
         width: "100%",

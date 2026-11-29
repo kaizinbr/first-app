@@ -1,24 +1,13 @@
-import TextDefault from "@/components/core/text-core";
-import api from "@/lib/api";
-import { Palette, UserProfile } from "@/lib/types";
 import { selectBackgroundColor } from "@/lib/util/selectRightColor";
-import { getPalette } from "expo-color-thief-native";
-import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { getColors } from "react-native-image-colors";
 
 import chroma from "chroma-js";
 import type { ColorThiefColorData } from "expo-color-thief-native";
-
-import PlayingOnLastFM from "@/components/profile/last-fm-card";
-import { VerifiedCheckIcon } from '@solar-icons/react-native/bold/verified-check'
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import usePalette from "@/lib/util/usePalette";
 
 export default function ProfileHeaderBG({ avatar_url, palette }: { avatar_url: string; palette: ColorThiefColorData[] }) {
-    const router = useRouter();
     
     const { data: paletteData, isLoading, isError } = usePalette(avatar_url, {
         quality: 10,
@@ -46,7 +35,6 @@ export default function ProfileHeaderBG({ avatar_url, palette }: { avatar_url: s
                 style={[StyleSheet.absoluteFill, { height: 180 }]}
             />
 
-            {/* blob principal - vem da cor dominante do álbum */}
             <View
                 style={{
                     position: "absolute",
@@ -57,7 +45,6 @@ export default function ProfileHeaderBG({ avatar_url, palette }: { avatar_url: s
                     alignItems: "center",
                 }}
             >
-                {/* principal do fundo */}
                 <View
                     style={[
                         styles.blob,
@@ -69,55 +56,12 @@ export default function ProfileHeaderBG({ avatar_url, palette }: { avatar_url: s
                             borderRadius: 9999,
                             filter: [{ blur: 78 }],
                             opacity: 0.6,
-                            // zIndex: -5,
                         },
                     ]}
                 />
                 {mainColor && (
                     <>
-                        {/* pequeno, lado esquerdo */}
-                        {/* <View
-                            style={[
-                                styles.blob,
-                                {
-                                    position: "absolute",
-                                    backgroundColor: chroma(mainColor)
-                                        .brighten()
-                                        .saturate(.5)
-                                        .hex(),
-                                    width: "25%",
-                                    aspectRatio: 1,
-                                    top: 144,
-                                    left: "10%",
-                                    filter: [{ blur: 70 }],
-                                    opacity: 0.6,
-                                    zIndex: 0,
-                                },
-                            ]}
-                        /> */}
 
-                        {/* Pequeno, lado direito */}
-                        {/* <View
-                            style={[
-                                styles.blob,
-                                {
-                                    position: "absolute",
-                                    backgroundColor: chroma(mainColor)
-                                        .brighten()
-                                        .saturate(.5)
-                                        .hex(),
-                                    width: "25%",
-                                    aspectRatio: 1,
-                                    top: 144,
-                                    right: "10%",
-                                    filter: [{ blur: 70 }],
-                                    opacity: 0.6,
-                                    zIndex: 0,
-                                },
-                            ]}
-                        /> */}
-
-                        {/* maior, lado direito */}
                         <View
                             style={[
                                 styles.blob,
@@ -138,7 +82,6 @@ export default function ProfileHeaderBG({ avatar_url, palette }: { avatar_url: s
                             ]}
                         />
 
-                        {/* maior, lado esquerdo */}
                         <View
                             style={[
                                 styles.blob,
@@ -184,61 +127,10 @@ export default function ProfileHeaderBG({ avatar_url, palette }: { avatar_url: s
                 )}
             </View>
 
-            {/* vinheta no topo pra escurecer onde fica o header */}
             <LinearGradient
                 colors={["rgba(0,0,0,0.6)", "transparent"]}
                 style={[StyleSheet.absoluteFill, { height: 180 }]}
             />
-
-            {/* <View
-                    style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: 4,
-                        flexWrap: "wrap",
-                    }}
-                >
-                    {colorsA?.map((color: any, index: number) => (
-                        <View
-                            key={index}
-                            style={{
-                                width: 48,
-                                height: 48,
-                                borderRadius: 48 * 0.306,
-                                backgroundColor: color.hex,
-                            }}
-                        >
-                            <TextDefault
-                                style={{
-                                    color: color.textColor,
-                                    fontSize: 24,
-                                    textAlign: "center",
-                                }}
-                            >
-                                {color.proportion.toFixed(2) * 100}%
-                            </TextDefault>
-                        </View>
-                    ))}
-                </View>
-
-                <View
-                    style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: 4,
-                        flexWrap: "wrap",
-                    }}
-                >
-                    <View
-                        style={{
-                            width: 48,
-                            height: 48,
-                            borderRadius: 48 * 0.306,
-                            backgroundColor:
-                                mainColor,
-                        }}
-                    ></View>
-                </View> */}
         </>
     );
 }

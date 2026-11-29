@@ -53,7 +53,8 @@ const ToolbarButton = React.memo(
 
 const normalizeNewlines = (text: string) => {
     if (!text) return "";
-    return text.replace(/\\n/g, "\n").replace(/\r/g, "");
+    console.log("Normalizing newlines for text:", text);
+    return text.replace("\n", "\n\n").replace(/\r/g, "");
 };
 
 export default function PostEditor({

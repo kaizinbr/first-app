@@ -7,24 +7,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-
-
-
-
-const blurhash =
-    "|rF?hV%2WCj[ayj[a|j[az_NaeWBj@ayfRayfQfQM{M|azj[azf6fQfQfQIpWXofj[ayj[j[fQayWCoeoeaya}j[ayfQa{oLj?j[WVj[ayayj[fQoff7azayj[ayj[j[ayofayayayj[fQj[ayayj[ayfjj[j[ayjuayj[";
-
-const USERNAME_MAX_LENGTH = 20;
-const USERNAME_ALLOWED_REGEX = /^[a-zA-Z0-9._]+$/;
-
-interface UsernamesResponse {
-    usernames: {
-        username: string;
-        lowername: string;
-    }[];
-}
-
-export default function Onboarding() {
+export default function Offline() {
     const insets = useSafeAreaInsets();
     const router = useRouter();
 

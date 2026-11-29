@@ -32,6 +32,7 @@ import Animated, {
 } from "react-native-reanimated";
 import type { SharedValue } from "react-native-reanimated";
 import FindUsers from "@/components/home/find-users";
+import NotsBtn from "@/components/core/nots-btn";
 
 // const HEADER_MAX_HEIGHT = 424;
 
@@ -127,7 +128,7 @@ export default function FeedHeader({
                             StyleSheet.absoluteFill,
                             {
                                 transitionProperty: "background-color",
-                                transitionDuration: "500ms",
+                                // transitionDuration: "500ms",
                             },
                         ]}
                     />
@@ -137,16 +138,12 @@ export default function FeedHeader({
                             styles.blob,
                             blob1Style,
                             {
-                                // backgroundColor: mainColor,
                                 width: 624,
                                 height: 486,
                                 top: -264,
-                                // left: 0,
-                                // right: 0,
                                 borderRadius: 9999,
                                 filter: [{ blur: 78 }],
                                 opacity: 0.6,
-                                // zIndex: -5,
                             },
                         ]}
                     />
@@ -156,7 +153,6 @@ export default function FeedHeader({
                     />
                 </Animated.View>
 
-            {/* Conteúdo do header */}
             <View style={[styles.headerContent, { paddingTop: insets.top }]}>
                 <Animated.View
                     style={[
@@ -175,9 +171,15 @@ export default function FeedHeader({
                         {/* Olá, {session?.user?.name || "usuário"}! */}
                         Whistle
                     </Animated.Text>
-                    <Pressable onPress={() => router.push("/settings/menu")}>
-                        <SettingsIcon size={28} color="#eeeeee" />
-                    </Pressable>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
+                        
+                        <Pressable onPress={() => router.push("/notifications")}>
+                            <NotsBtn color="#eeeeee" />
+                        </Pressable>
+                        <Pressable onPress={() => router.push("/settings/menu")}>
+                            <SettingsIcon size={28} color="#eeeeee" />
+                        </Pressable>
+                    </View>
                 </Animated.View>
 
                 <Animated.View

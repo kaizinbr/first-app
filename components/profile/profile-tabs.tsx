@@ -28,6 +28,8 @@ import {
     useUserFollowings,
 } from "@/lib/queries/user";
 import { useLastfm } from "@/lib/queries/lastfm";
+import { useLastfmTop, useLastfmCover } from "@/lib/queries/lastfm-stats";
+
 import usePalette from "@/lib/util/usePalette";
 import LastFmRoute from "@/components/profile/lastfm/lastfm-page";
 
@@ -133,11 +135,11 @@ export default function ProfileTabs({
             }}
             minHeaderHeight={FIXED_BAR_HEIGHT}
         >
-            <Tabs.Tab name="reviews" label="Reviews">
-                <PostsRoute data={data} />
-            </Tabs.Tab>
             <Tabs.Tab name="about" label="Sobre">
                 <AboutRoute data={data} />
+            </Tabs.Tab>
+            <Tabs.Tab name="reviews" label="Reviews">
+                <PostsRoute data={data} />
             </Tabs.Tab>
             {data.lastfm_username ? (
                 <Tabs.Tab name="lastfm" label="Last.fm">

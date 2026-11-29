@@ -11,6 +11,7 @@ import { useLike } from "@/lib/util/useLike";
 
 // Solar Icons
 import { ChatSquareIcon } from '@solar-icons/react-native/linear/chat-square'
+import { ChatRoundIcon } from '@solar-icons/react-native/linear/chat-round'
 ;
 import TextDefault from "@/components/core/text-core";
 
@@ -40,7 +41,7 @@ export function CommentButton({
                 gap: 4,
             }}
         >
-            <ChatSquareIcon size={20} color="#888" />
+            <ChatRoundIcon size={20} color="#888" />
             <TextDefault style={textStyle}>{initialCount}</TextDefault>
         </Pressable>
     );

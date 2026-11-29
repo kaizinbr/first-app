@@ -78,7 +78,8 @@ export default function WishlistRoute({ data }: { data: UserProfile }) {
                 {wishlistData && wishlistData.length > 0 && (
                     <>
                         <SimpleGrid
-                            itemDimension={88}
+                            itemDimension={itemSize}
+                            
                             data={wishlistData}
                             renderItem={({ item }) => (
                                 <Pressable

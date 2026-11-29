@@ -97,7 +97,6 @@ export function useLastfmCover(
             );
             return data.imageUrl;
         },
-        staleTime: Infinity,
         gcTime: 1000 * 60 * 60 * 24 * 30,
         enabled: enabled && artist !== "",
     });

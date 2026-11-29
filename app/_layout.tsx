@@ -30,20 +30,20 @@ export default function Layout() {
     const colorScheme = useColorScheme();
 
     // // Registrar para notificações push quando o usuário fizer login
-    useEffect(() => {
-        if (isLoggedIn) {
-            registerForPushNotifications()
-                .then((token) => {
-                    console.log("Push notification token registered:", token);
-                })
-                .catch((error) => {
-                    console.error(
-                        "Error registering for push notifications:",
-                        error,
-                    );
-                });
-        }
-    }, [isLoggedIn]);
+    // useEffect(() => {
+    //     if (isLoggedIn) {
+    //         registerForPushNotifications()
+    //             .then((token) => {
+    //                 console.log("Push notification token registered:", token);
+    //             })
+    //             .catch((error) => {
+    //                 console.error(
+    //                     "Error registering for push notifications:",
+    //                     error,
+    //                 );
+    //             });
+    //     }
+    // }, [isLoggedIn]);
 
     const MyTheme = {
         ...(colorScheme === "dark" ? DarkTheme : DefaultTheme),

@@ -18,12 +18,21 @@ import Animated, {
 } from "react-native-reanimated";
 import TextDefault from "@/components/core/text-core";
 import { useCallback, useEffect, useState } from "react";
+import { LinearGradient } from "expo-linear-gradient";
+import { selectAlbumColor } from "@/lib/util/selectRightColor";
+import { ColorThiefColorData } from "@/modules/expo-color-thief-native/src";
 
 export default function AlbumHeader({
     maxHeight,
     data,
     headerContentStyle,
-}: any) {
+    palette,
+}: {
+    maxHeight: number;
+    data: any;
+    headerContentStyle?: any;
+    palette: ColorThiefColorData[];
+}) {
     const [showModal, setShowModal] = useState(false);
 
     return (
@@ -32,24 +41,36 @@ export default function AlbumHeader({
                 style={[
                     styles.container,
                     {
-                        minHeight: 300,
+                        // minHeight: 300,
                         justifyContent: "flex-end",
                     },
                 ]}
             >
-                <Animated.View >
+                <Animated.View>
                     <Pressable onPress={() => setShowModal(true)}>
                         <Image
                             source={{ uri: data.images[0].url }}
                             style={styles.artist}
                         />
                     </Pressable>
-                    {/* <TextDefault style={styles.albumType}>Artista</TextDefault>
-                <TextDefault style={styles.albumTitle}>{data.name}</TextDefault>
-                <TextDefault style={styles.albumArtist}>
-                    {data.followers?.total.toLocaleString("pt-br")} seguidores
-                </TextDefault> */}
                 </Animated.View>
+                <View
+                    style={{
+                        position: "absolute",
+                        bottom: 0 - 165,
+                        height: 330,
+                        zIndex: 1,
+                        width: "100%",
+                    }}
+                >
+                    <LinearGradient
+                        colors={["transparent", selectAlbumColor(palette).hex, "transparent"]}
+                        style={{
+                            height: 330,
+                            width: "100%",
+                        }}
+                    />
+                </View>
             </Animated.View>
             <Modal
                 visible={showModal}
@@ -82,15 +103,14 @@ const styles = StyleSheet.create({
         aspectRatio: 1,
         minHeight: 200,
         minWidth: 200,
-        marginBottom: 32,
         alignSelf: "center",
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 10 },
         shadowOpacity: 0.3,
         shadowRadius: 15,
         elevation: 10,
-    },    
-    
+    },
+
     albumType: { color: "#c4c4c4", fontSize: 12, fontWeight: "500" },
     albumTitle: {
         color: "#fff",

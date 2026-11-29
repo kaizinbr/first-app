@@ -1,6 +1,6 @@
 import TextDefault from "@/components/core/text-core";
 import api from "@/lib/api";
-import { Album, Palette } from "@/lib/types";
+import { Album, ArtistResponse, Palette } from "@/lib/types";
 import { selectRightColor } from "@/lib/util/selectRightColor";
 import { darkenColor } from "@/lib/util/workWithColors";
 import { LinearGradient } from "expo-linear-gradient";
@@ -18,9 +18,10 @@ import { getColor } from "@/modules/expo-color-thief-native/src";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useArtistAlbuns } from "@/lib/queries/artist";
 
+import { SimpleGrid } from "react-native-super-grid";
+
 function AlbumCard({ album, width }: { album: any; width: number }) {
     const router = useRouter();
-    console.log("album data:", width);
     const cardWidth = width / 2 - 24; // Ajuste para o espaçamento entre os cards
 
     const [color, setColor] = useState<string | null>(null);
@@ -42,8 +43,7 @@ function AlbumCard({ album, width }: { album: any; width: number }) {
         <Pressable
             style={{
                 // position: "relative",
-                minWidth: cardWidth,
-                minHeight: cardWidth,
+                // minWidth: cardWidth,
                 flex: 1,
                 aspectRatio: 1,
                 overflow: "hidden",
@@ -107,17 +107,60 @@ function AlbumCard({ album, width }: { album: any; width: number }) {
     );
 }
 
-export default function ArtistAlbuns({ data }: any) {
+export default function ArtistAlbuns({ data }: { data: ArtistResponse }) {
     const insets = useSafeAreaInsets();
-    const width = Dimensions.get("screen").width;
+    const width = Dimensions.get("window").width;
 
-    const { data: albunsData, isPending, isError } = useArtistAlbuns(data.id, 0, 50);
+    const {
+        data: albunsData,
+        isPending,
+        isError,
+    } = useArtistAlbuns(data.id, 0, 50);
 
     return (
         <View style={[styles.container, { paddingTop: 16, zIndex: 10 }]}>
-            {albunsData?.items?.map((album: Album) => (
-                <AlbumCard key={album.id} album={album} width={width} />
-            ))}
+            {albunsData ? (
+                <SimpleGrid
+                    data={albunsData.pages.flatMap((page) => page.items)}
+                    renderItem={({ item }) => (
+                        <AlbumCard album={item} width={width} />
+                    )}
+                    keyExtractor={(item) => item.id}
+                    // numColumns={2}
+                    itemDimension={width / 2 - 62}
+                    spacing={16}
+                    listKey="artist-albuns"
+                />
+            ) : (
+                <SimpleGrid
+                    // itemDimension={88}
+                    data={Array.from({ length: 8 }, (_, i) => i)}
+                    renderItem={({ item }) => (
+                        <View
+                            style={{
+                                width: "100%",
+                                aspectRatio: 1,
+                                flex: 1,
+                                borderRadius: 8,
+                            }}
+                        >
+                            <View
+                                style={{
+                                    width: "100%",
+                                    aspectRatio: 1,
+                                    flex: 1,
+                                    borderRadius: 8,
+                                    backgroundColor: "#333",
+                                    justifyContent: "center",
+                                    alignItems: "center",
+                                }}
+                            />
+                        </View>
+                    )}
+                    style={{ padding: 0 }}
+                    listKey="albuns-wishlisted"
+                />
+            )}
         </View>
     );
 }
@@ -125,7 +168,7 @@ export default function ArtistAlbuns({ data }: any) {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        paddingHorizontal: 16,
+        // paddingHorizontal: 16,
         // backgroundColor: "red",
         flexDirection: "row",
         flexWrap: "wrap",
@@ -166,7 +209,7 @@ const styles = StyleSheet.create({
     },
     album: {
         width: "100%",
-        // height: 200,
+        height: "100%",
         aspectRatio: 1,
         borderRadius: 12,
         position: "absolute",

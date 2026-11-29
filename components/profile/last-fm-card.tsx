@@ -78,16 +78,17 @@ export default function PlayingOnLastFM({
                 {
                     marginTop: expanded ? 0 : 12,
                     borderRadius: expanded ? 18 : 12,
+                },
+            ]}
+        >
+            <Pressable
+                style={{
                     padding: expanded ? 16 : 12,
                     gap: 8,
                     flexDirection: "row",
                     alignItems: "center",
                     maxWidth: expanded ? "100%" : 300,
-                },
-            ]}
-        >
-            <Pressable
-                style={{ flexDirection: "row", gap: 12, alignItems: "center" }}
+                }}
                 onPress={() =>
                     router.push(
                         `/(app)/(tabs)/(search)?album=${track.album["#text"]}&artist=${track.artist["#text"]}`,
@@ -100,13 +101,22 @@ export default function PlayingOnLastFM({
                     source={{
                         uri: imageUrl || "https://via.placeholder.com/150",
                     }}
-                    style={[styles.albumArt, { width: expanded ? 48 : 36, height: expanded ? 48 : 36 }]}
+                    style={[
+                        styles.albumArt,
+                        {
+                            width: expanded ? 48 : 36,
+                            height: expanded ? 48 : 36,
+                        },
+                    ]}
                     resizeMode="cover"
                 />
                 <View style={{ justifyContent: "center", maxWidth: 232 }}>
                     <TextDefault style={styles.text}>Ouvindo agora</TextDefault>
                     <TextDefault
-                        style={[styles.trackName, { fontSize: expanded ? 16 : 14, fontWeight: "700" }]}
+                        style={[
+                            styles.trackName,
+                            { fontSize: expanded ? 16 : 14, fontWeight: "700" },
+                        ]}
                         numberOfLines={1}
                         ellipsizeMode="tail"
                     >
@@ -114,7 +124,10 @@ export default function PlayingOnLastFM({
                     </TextDefault>
                     {expanded && (
                         <TextDefault
-                            style={[styles.trackName, { fontSize: 14, fontWeight: "400" }]}
+                            style={[
+                                styles.trackName,
+                                { fontSize: 14, fontWeight: "400" },
+                            ]}
                             numberOfLines={1}
                             ellipsizeMode="tail"
                         >

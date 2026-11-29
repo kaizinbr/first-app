@@ -6,6 +6,7 @@ import {
     RefreshControl,
     Platform,
 } from "react-native";
+import { useCallback, useMemo } from "react";
 import { useReviews } from "@/lib/queries/review";
 import TextDefault from "@/components/core/text-core";
 import FeedHeader from "@/components/home/header";
@@ -18,6 +19,27 @@ interface FeedProps {
     onScrollAnimado: any;
     scrollOffsetY: SharedValue<number>;
     animatedRef: any;
+}
+
+function FeedSeparator() {
+    return (
+        <View
+            style={{
+                height: 0.5,
+                width: "100%",
+                alignItems: "center",
+                justifyContent: "center",
+            }}
+        >
+            <View
+                style={{
+                    height: 0.5,
+                    backgroundColor: "#3d3d3d",
+                    width: "95%",
+                }}
+            />
+        </View>
+    );
 }
 
 export default function HomePage({
@@ -35,9 +57,33 @@ export default function HomePage({
     } = useReviews({ endpoint: "/reviews" });
     const { data: bannerData, refetch: refetchBanner } = useBanner();
 
-    const reviews = data?.pages?.flatMap((page: any) => page.reviews ?? []) ?? [];
+    const reviews = useMemo(
+        () => data?.pages?.flatMap((page: any) => page.reviews ?? []) ?? [],
+        [data],
+    );
     const refreshing = isRefetching && !isFetchingNextPage;
     const insets = useSafeAreaInsets();
+
+    const handleRefresh = useCallback(() => {
+        void refresh();
+    }, [refresh]);
+
+    const renderItem = useCallback(
+        ({ item }: { item: any }) => (
+            <FeedCard
+                review={item}
+                onRefresh={handleRefresh}
+                refreshing={refreshing}
+                type="list"
+            />
+        ),
+        [handleRefresh, refreshing],
+    );
+
+    const header = useMemo(
+        () => <FeedHeader scrollOffsetY={scrollOffsetY} />,
+        [scrollOffsetY],
+    );
 
     return (
         <Animated.FlatList
@@ -48,41 +94,18 @@ export default function HomePage({
             overScrollMode="never"
             data={reviews}
             keyExtractor={(item) => item.id.toString()}
-            renderItem={({ item }) => (
-                <FeedCard
-                    review={item}
-                    onRefresh={() => refresh()}
-                    refreshing={refreshing}
-                    type="list"
-                />
-            )}
+            renderItem={renderItem}
+            initialNumToRender={5}
+            maxToRenderPerBatch={5}
+            windowSize={7}
             onEndReached={() => {
                 if (hasNextPage && !isFetchingNextPage) fetchNextPage();
             }}
             onEndReachedThreshold={0.2}
             onScroll={onScrollAnimado}
             scrollEventThrottle={16}
-            ListHeaderComponent={() => (
-                <FeedHeader scrollOffsetY={scrollOffsetY} />
-            )}
-            ItemSeparatorComponent={() => (
-                <View
-                    style={{
-                        height: 0.5,
-                        width: "100%",
-                        alignItems: "center",
-                        justifyContent: "center",
-                    }}
-                >
-                    <View
-                        style={{
-                            height: 0.5,
-                            backgroundColor: "#3d3d3d",
-                            width: "95%",
-                        }}
-                    />
-                </View>
-            )}
+            ListHeaderComponent={header}
+            ItemSeparatorComponent={FeedSeparator}
             refreshControl={
                 <RefreshControl
                     refreshing={refreshing}

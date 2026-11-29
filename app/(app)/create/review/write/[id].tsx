@@ -6,6 +6,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { getColors } from "react-native-image-colors";
+import api from "@/lib/api";
 
 export default function TracksPage() {
     const { id } = useLocalSearchParams<{ id: string }>();

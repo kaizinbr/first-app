@@ -1,10 +1,17 @@
 import TextDefault from "@/components/core/text-core";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { Pressable, StyleSheet, View } from "react-native";
+import {
+    Platform,
+    Pressable,
+    RefreshControl,
+    StyleSheet,
+    View,
+} from "react-native";
 import Animated, {
     Extrapolation,
     interpolate,
+    runOnJS,
     useAnimatedScrollHandler,
     useAnimatedStyle,
     useSharedValue,
@@ -20,6 +27,8 @@ import { AltArrowLeftIcon } from "@solar-icons/react-native/linear/alt-arrow-lef
 import { ArtistResponse } from "@/lib/types";
 import ArtistData from "@/components/artists/data";
 import { selectAlbumColor } from "@/lib/util/selectRightColor";
+import { useArtist, useArtistAlbuns } from "@/lib/queries/artist";
+import { useCallback, useState } from "react";
 
 export default function ArtistScreen({
     data,
@@ -31,55 +40,41 @@ export default function ArtistScreen({
     const insets = useSafeAreaInsets();
     const router = useRouter();
 
+    const { data: artistData, refetch } = useArtist(data.id);
+    const { fetchNextPage, hasNextPage, isFetchingNextPage } = useArtistAlbuns(
+        data.id,
+        0,
+        50,
+    );
+    const [refreshing, setRefreshing] = useState(false);
+
     const mainColor = selectAlbumColor(palette).hex;
 
     const scrollY = useSharedValue(0);
 
     const HEADER_MAX_HEIGHT = 420; // Tamanho total da área do gradiente
-    const HEADER_MIN_HEIGHT = insets.top + 50; // Tamanho da barrinha que vai ficar fixa
-    const SCROLL_DISTANCE = HEADER_MAX_HEIGHT - HEADER_MIN_HEIGHT;
+    const HEADER_MIN_HEIGHT = insets.top + 50;
 
-    const onScroll = useAnimatedScrollHandler((event) => {
-        scrollY.value = event.contentOffset.y;
-    });
+    const loadMoreAlbuns = useCallback(() => {
+        if (hasNextPage && !isFetchingNextPage) {
+            fetchNextPage();
+        }
+    }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-    const backgroundStyle = useAnimatedStyle(() => {
-        const translateY = scrollY.value > 0 ? -scrollY.value : 0;
-        const scale =
-            scrollY.value < 0
-                ? 1 + Math.abs(scrollY.value) / HEADER_MAX_HEIGHT
-                : 1;
+    const onScroll = useAnimatedScrollHandler(
+        (event) => {
+            scrollY.value = event.contentOffset.y;
 
-        return {
-            transform: [{ translateY }, { scale }],
-        };
-    });
+            const distanceFromEnd =
+                event.contentSize.height -
+                (event.contentOffset.y + event.layoutMeasurement.height);
 
-    const topBarStyle = useAnimatedStyle(() => {
-        const opacity = interpolate(
-            scrollY.value,
-            [SCROLL_DISTANCE - 40, SCROLL_DISTANCE],
-            [0, 1],
-            Extrapolation.CLAMP,
-        );
-        return { opacity };
-    });
-
-    const headerContentStyle = useAnimatedStyle(() => {
-        const opacity = interpolate(
-            scrollY.value,
-            [0, SCROLL_DISTANCE / 1.5], // Some um pouco antes da metade do caminho
-            [1, 0],
-            Extrapolation.CLAMP,
-        );
-        const scale = interpolate(
-            scrollY.value,
-            [-100, 0, SCROLL_DISTANCE],
-            [1.1, 1, 0.8],
-            Extrapolation.CLAMP,
-        );
-        return { opacity, transform: [{ scale }] };
-    });
+            if (distanceFromEnd < 400) {
+                runOnJS(loadMoreAlbuns)();
+            }
+        },
+        [loadMoreAlbuns],
+    );
 
     return (
         <View style={styles.container}>
@@ -94,44 +89,31 @@ export default function ArtistScreen({
                 onScroll={onScroll}
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
+                refreshControl={
+                    <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={() => {
+                            setRefreshing(true);
+                            refetch();
+                            setRefreshing(false);
+                        }}
+                        progressViewOffset={
+                            Platform.OS === "android" ? 24 + insets.top : 0
+                        }
+                        progressBackgroundColor="#282828"
+                        colors={["#8065ef", "#8065ef"]}
+                        style={{
+                            borderWidth: 0.5,
+                            borderColor: "#56595D",
+                        }}
+                    />
+                }
             >
                 <Header
                     maxHeight={HEADER_MAX_HEIGHT}
                     data={data}
-                    headerContentStyle={headerContentStyle}
+                    palette={palette}
                 />
-
-                <View
-                    style={{
-                        position: "absolute",
-                        top: HEADER_MAX_HEIGHT - 180,
-                        height: 330,
-                        zIndex: 1,
-                        width: "100%",
-                    }}
-                >
-                    <LinearGradient
-                        colors={["transparent", selectAlbumColor(palette).hex]}
-                        style={{
-                            height: 162,
-                            width: "100%",
-                        }}
-                    />
-                    <View
-                        style={{
-                            height: 16,
-                            width: "100%",
-                            backgroundColor: selectAlbumColor(palette).hex,
-                        }}
-                    />
-                    <LinearGradient
-                        colors={[selectAlbumColor(palette).hex, "transparent"]}
-                        style={{
-                            height: 162,
-                            width: "100%",
-                        }}
-                    />
-                </View>
 
                 <ArtistData data={data} />
 

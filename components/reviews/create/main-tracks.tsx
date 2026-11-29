@@ -40,7 +40,7 @@ export default function ReviewCreateMain({
     const router = useRouter();
 
     const overallRating = useReviewSession((s) => s.overallRating);
-    console.log("overallRating", overallRating);
+    // console.log("overallRating", overallRating);
     const setOverallRating = useReviewSession((s) => s.setOverallRating);
     const useMedia = useReviewSession((s) => s.useMedia);
     const setUseMedia = useReviewSession((s) => s.setUseMedia);
@@ -330,12 +330,12 @@ export default function ReviewCreateMain({
                         params: { id: album.id },
                     });
                 }}
-                style={({ pressed }) => [styles.nextBtn]}
+                style={({ pressed }) => [styles.nextBtn, { bottom: insets.bottom + 16 }]}
             >
                 <TextDefault
                     style={{ color: "#eee", fontSize: 16, fontWeight: "bold" }}
                 >
-                    Próximo
+                    Continuar
                 </TextDefault>
             </Pressable>
         </KeyboardAvoidingView>

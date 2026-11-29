@@ -1,5 +1,6 @@
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
+import api from "@/lib/api";
 
 // Como o handler processa notificações quando o app está aberto
 Notifications.setNotificationHandler({

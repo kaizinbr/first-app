@@ -7,74 +7,61 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { AvatarNoPress } from "@/components/core/avatar";
 import NotsBtn from "@/components/core/nots-btn";
 
-import { HomeSmileAngleIcon } from '@solar-icons/react-native/bold/home-smile-angle'
-import { HomeSmileAngleIcon as HomeSmileAngleOutline } from '@solar-icons/react-native/outline/home-smile-angle'
-import { LibraryIcon } from '@solar-icons/react-native/bold/library'
-import { LibraryIcon as LibraryOutline } from '@solar-icons/react-native/outline/library'
-import { MinimalisticMagnifierIcon } from '@solar-icons/react-native/bold/minimalistic-magnifier'
-import { MinimalisticMagnifierIcon as MinimalisticMagnifierOutline } from '@solar-icons/react-native/outline/minimalistic-magnifier'
-import { UserIcon } from '@solar-icons/react-native/bold/user'
+import { LinearGradient } from "expo-linear-gradient";
 
+import { HomeSmileAngleIcon } from "@solar-icons/react-native/bold/home-smile-angle";
+import { HomeSmileAngleIcon as HomeSmileAngleOutline } from "@solar-icons/react-native/linear/home-smile-angle";
+import { LibraryIcon } from "@solar-icons/react-native/bold/library";
+import { LibraryIcon as LibraryOutline } from "@solar-icons/react-native/linear/library";
+import { MinimalisticMagnifierIcon } from "@solar-icons/react-native/bold/minimalistic-magnifier";
+import { MinimalisticMagnifierIcon as MinimalisticMagnifierOutline } from "@solar-icons/react-native/linear/minimalistic-magnifier";
+import { UserIcon } from "@solar-icons/react-native/bold/user";
+
+import { OfflineBadge } from "@/components/core/offiline-badge";
 
 import NotificationObserver from "@/lib/util/notification-observer";
 import { useRouter } from "expo-router";
+import { useCurrentUser } from "@/lib/queries/current-user-profile";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { PlatformPressable } from "expo-router/build/react-navigation/index.js";
+
+// import { Tabs, TabList, TabTrigger, TabSlot } from "expo-router/ui";
+import { Text } from "react-native";
 
 export default function TabsDynamicLayout() {
     const router = useRouter();
+    const insets = useSafeAreaInsets();
 
     const { data: session, isPending } = authClient.useSession();
     const isLoggedIn = !!session;
-    // console.log(isLoggedIn);
-    const [profile, setProfile] = useState<any>(null);
+
+    const { data: profile, isLoading } = useCurrentUser();
 
     const [isProfilePublic, setIsProfilePublic] = useState<boolean | null>(
         null,
     );
-    const [isProfileLoading, setIsProfileLoading] = useState(true);
 
-    useEffect(() => {
-        if (!session) {
-            setIsProfileLoading(false);
-            return;
-        }
-
-        async function checkProfile() {
-            try {
-                const response = await api.get("/me");
-                setIsProfilePublic(response.data.public);
-                setProfile(response.data);
-                console.log("Perfil do usuário:", response.data.public);
-            } catch (error) {
-                console.error("Erro ao buscar perfil:", error);
-                router.push("/(app)/offline");
-            } finally {
-                setIsProfileLoading(false);
-            }
-        }
-
-        checkProfile();
-    }, [session]);
-
-    if (isPending || (session && isProfileLoading)) {
-        return (
-            <View
-                style={{
-                    flex: 1,
-                    backgroundColor: "#161718",
-                    justifyContent: "center",
-                    alignItems: "center",
-                }}
-            >
-                <ActivityIndicator size="large" color="#8065ef" />
-            </View>
-        );
-    }
+    // if (isPending || isLoading) {
+    //     return (
+    //         <View
+    //             style={{
+    //                 flex: 1,
+    //                 backgroundColor: "#161718",
+    //                 justifyContent: "center",
+    //                 alignItems: "center",
+    //             }}
+    //         >
+    //             <ActivityIndicator size="large" color="#8065ef" />
+    //         </View>
+    //     );
+    // }
 
     if (!session) {
         return <Redirect href="/(auth)/sign-in" />;
     }
 
-    if (isProfilePublic === false) {
+    if (profile?.public === false) {
         return <Redirect href="/(app)/onboarding" />;
     }
 
@@ -82,13 +69,38 @@ export default function TabsDynamicLayout() {
         <>
             <NotificationObserver />
             <Tabs
-                // 'initialRouteName'="(ahome)"
                 screenOptions={{
                     headerShown: false,
                     tabBarShowLabel: false,
                     tabBarStyle: styles.tabBar,
                     tabBarIconStyle: styles.tabBarIcon,
                     tabBarActiveTintColor: "#8065ef",
+                    tabBarInactiveTintColor: "#DDDEDF",
+                    tabBarButton: (props) => (
+                        <PlatformPressable
+                            {...props}
+                            pressOpacity={1}
+                            android_ripple={{ color: "transparent" }}
+                        />
+                    ),
+                    tabBarBackground: () => (
+                        <LinearGradient
+                            colors={["#161718", "transparent"]}
+                            locations={[0.4, 0.8]}
+                            start={{ x: 0, y: 1 }}
+                            end={{ x: 0, y: 0 }}
+                            style={{
+                                position: "absolute",
+                                left: 0,
+                                right: 0,
+                                bottom: -24,
+                                top: -40,
+                                // height: "144%",
+                                zIndex: -1,
+                                touchAction: "none",
+                            }}
+                        />
+                    ),
                 }}
             >
                 <Tabs.Screen
@@ -108,6 +120,7 @@ export default function TabsDynamicLayout() {
                                     size={24}
                                     color={color as string}
                                     strokeWidth={2}
+                                    opacity={1}
                                 />
                             ),
                     }}
@@ -155,20 +168,6 @@ export default function TabsDynamicLayout() {
                     }}
                 />
                 <Tabs.Screen
-                    name="(notifications)"
-                    options={{
-                        href: null,
-                        headerShown: false,
-                        tabBarLabel: () => null,
-                        tabBarIcon: ({ color, focused }) => (
-                            <NotsBtn
-                                color={color as string}
-                                focused={focused}
-                            />
-                        ),
-                    }}
-                />
-                <Tabs.Screen
                     name="(profile)"
                     options={{
                         headerShown: false,
@@ -186,6 +185,9 @@ export default function TabsDynamicLayout() {
                     }}
                 />
             </Tabs>
+            <View style={[styles.offlineContainer, { top: insets.top }]}>
+                <OfflineBadge />
+            </View>
         </>
     );
 }
@@ -193,36 +195,29 @@ export default function TabsDynamicLayout() {
 const styles = StyleSheet.create({
     tabBar: {
         // height: 56,
-        // position: "absolute",
-        backgroundColor: "#161718",
-        paddingVertical: 16,
-        minHeight: 64,
-        bottom: 0,
-        // elevation: 0,
-        // shadowOpacity: 0,
-        // borderTopWidth: 0,
-    },
-    tabBarBlur: {
         position: "absolute",
         bottom: 0,
         left: 0,
         right: 0,
-        height: 56,
-        overflow: "hidden",
-    },
-    tabBarItem: {
-        borderRadius: 8,
-        height: 56,
-        width: 56,
-        margin: 0,
-        alignItems: "center",
-        justifyContent: "center",
-        bottom: 0,
+        backgroundColor: "transparent",
+        borderTopWidth: 0,
+        elevation: 0,
+        paddingVertical: 16,
+        // minHeight: 64,
+        zIndex: 100,
     },
     tabBarIcon: {
         // height: 50,
         // width: 24,
         height: "100%",
+        backgroundColor: "transparent",
         flex: 1,
+        zIndex: 100,
+    },
+    offlineContainer: {
+        position: "absolute",
+        left: 0,
+        right: 0,
+        zIndex: 1000,
     },
 });

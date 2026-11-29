@@ -49,7 +49,7 @@ export default function PostsRoute({ data }: { data: UserProfile }) {
                 width: "100%",
                 flexDirection: type === "grid" ? "row" : "column",
                 flexWrap: type === "grid" ? "wrap" : "nowrap",
-                gap: 8,
+                gap: type === "grid" ? 8 : 0,
                 // backgroundColor: "red",
                 paddingHorizontal: type === "grid" ? 16 : 0,
             }}
@@ -61,6 +61,7 @@ export default function PostsRoute({ data }: { data: UserProfile }) {
                     onRefresh={() => refresh()}
                     refreshing={refreshing}
                     type={type}
+                    from="profile"
                 />
             )}
             ItemSeparatorComponent={() => {

@@ -1,10 +1,11 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
     ActivityIndicator,
     FlatList,
     Keyboard,
     Pressable,
     StyleSheet,
+    useWindowDimensions,
     View,
 } from "react-native";
 import {
@@ -40,6 +41,8 @@ interface Suggestion {
     avatar_url: string;
 }
 
+import { useBottomTabBarHeight } from "expo-router/build/layouts/TabsClient.js";
+
 const MENTION_REGEX = /@(\w+)$/;
 
 export function CommentInput({
@@ -53,22 +56,38 @@ export function CommentInput({
 }) {
     const ref = useRef<EnrichedMarkdownTextInputInstance>(null);
     const insets = useSafeAreaInsets();
+    const { height: windowHeight } = useWindowDimensions();
 
     const [styleState, setStyleState] = useState<StyleState | null>(null);
     const [markdown, setMarkdown] = useState("");
     const [submitting, setSubmitting] = useState(false);
+    const [keyboardVisible, setKeyboardVisible] = useState(false);
 
     const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
     const [mentionQuery, setMentionQuery] = useState<string | null>(null);
     const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const keyboardHeight = useSharedValue(0);
+    const tabBarHeight = useBottomTabBarHeight();
+
+    useEffect(() => {
+        const showSub = Keyboard.addListener("keyboardDidShow", () =>
+            setKeyboardVisible(true),
+        );
+        const hideSub = Keyboard.addListener("keyboardDidHide", () =>
+            setKeyboardVisible(false),
+        );
+        return () => {
+            showSub.remove();
+            hideSub.remove();
+        };
+    }, []);
 
     useKeyboardHandler(
         {
             onMove: (event) => {
                 "worklet";
-                keyboardHeight.value = Math.abs(event.height);
+                keyboardHeight.value = Math.max(event.height, 0);
             },
             onEnd: (event) => {
                 "worklet";
@@ -82,26 +101,27 @@ export function CommentInput({
         const kbHeight = keyboardHeight.value;
         const isKeyboardOpen = kbHeight > 0;
 
-        // A Mágica: Subtraímos a altura do TabBar/Offset (56px) do teclado.
-        // Se a sua barra fechar/abrir em uma altura ligeiramente diferente, você pode
-        // ajustar o número 56 (ex: para 60 ou usar o insets.bottom).
+        console.log("Keyboard height:", kbHeight);
         return {
             bottom: isKeyboardOpen
-                ? kbHeight - insets.bottom
-                : insets.bottom,
+                ? kbHeight - tabBarHeight
+                : 0,
         };
     });
 
     const sheetStyle = useAnimatedStyle(() => {
         const kbHeight = keyboardHeight.value;
         const isKeyboardOpen = kbHeight > 0;
-        // Como agora usamos os 56px de bottom fixos quando fechado, o input já está
-        // protegido das bordas arredondadas/linha do iPhone/Android.
-        // Não precisamos mais de paddingBottom dinâmico, apenas 0 limpo.
+
         return {
             paddingBottom: isKeyboardOpen ? 0 : 8,
         };
     });
+
+    const handleDismiss = useCallback(() => {
+        ref.current?.blur?.();
+        Keyboard.dismiss();
+    }, []);
 
     const handleChangeMarkdown = useCallback((text: string) => {
         setMarkdown(text);
@@ -156,6 +176,7 @@ export function CommentInput({
             });
             ref.current?.setValue?.("");
             setMarkdown("");
+            ref.current?.blur?.();
             Keyboard.dismiss();
             onCommentPosted?.();
         } catch (err) {
@@ -165,13 +186,24 @@ export function CommentInput({
         }
     }, [markdown, submitting, reviewId, parentId, onCommentPosted]);
 
-    // 5. Retiramos o KeyboardAvoidingView por completo
     return (
         <Animated.View
             pointerEvents="box-none"
             style={[styles.container, containerStyle]}
         >
-            {/* Animamos a sheet para lidar com o Safe Area Insets dinamicamente */}
+            {keyboardVisible && (
+                <Pressable
+                    onPress={handleDismiss}
+                    style={{
+                        position: "absolute",
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        height: windowHeight,
+                    }}
+                />
+            )}
+
             <Animated.View style={[styles.sheet, sheetStyle]}>
                 {suggestions.length > 0 && (
                     <View style={styles.suggestions}>

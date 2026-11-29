@@ -9,9 +9,11 @@ import { Artist } from "@/lib/types";
 export default function FavoriteArtistBtn({
     artistData,
     size,
+    strokeWidth = 2,
 }: {
     artistData: Artist;
     size: number;
+    strokeWidth?: number;
 }) {
     const [isFavorite, setIsFavorite] = useState(false);
 
@@ -61,7 +63,7 @@ export default function FavoriteArtistBtn({
             // style={}
         >
             {isFavorite ? (
-                <StarIcon color="#FFD700" size={size} />
+                <StarIcon color="#FFD700" size={size} strokeWidth={strokeWidth} />
             ) : (
                 <Star size={size} color="#eee" strokeWidth={3} />
             )}

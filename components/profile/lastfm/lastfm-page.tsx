@@ -58,13 +58,23 @@ export default function LastFmRoute({ data }: { data: UserProfile }) {
                                 <View
                                     style={{ marginLeft: 8, flex: 1, gap: 4 }}
                                 >
-                                    <TextDefault style={styles.lastProfileText}>
-                                        {lastfmData.name}
-                                        <ArrowRightUpIcon
-                                            size={14}
-                                            color="#eee"
-                                        />
-                                    </TextDefault>
+                                    <Pressable
+                                        onPress={() => {
+                                            Linking.openURL(
+                                                `https://www.last.fm/user/${lastfmData.name}`,
+                                            );
+                                        }}
+                                    >
+                                        <TextDefault
+                                            style={styles.lastProfileText}
+                                        >
+                                            {lastfmData.name}
+                                            <ArrowRightUpIcon
+                                                size={14}
+                                                color="#eee"
+                                            />
+                                        </TextDefault>
+                                    </Pressable>
                                     <TextDefault
                                         style={styles.lastProfileSubText}
                                     >
@@ -162,27 +172,6 @@ export default function LastFmRoute({ data }: { data: UserProfile }) {
                         isError={genres.isError}
                         isPlaceholderData={genres.isPlaceholderData}
                     />
-
-                    {data.site && (
-                        <Pressable
-                            style={[
-                                styles.sec,
-                                {
-                                    flexDirection: "row",
-                                    alignItems: "center",
-                                    justifyContent: "space-between",
-                                },
-                            ]}
-                            onPress={() => {
-                                data.site && Linking.openURL(data.site);
-                            }}
-                        >
-                            <TextDefault style={styles.textDefault}>
-                                {data.site}
-                            </TextDefault>
-                            <ArrowRightUpIcon size={18} color="#eee" />
-                        </Pressable>
-                    )}
                 </View>
             </View>
         </Tabs.ScrollView>

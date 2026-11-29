@@ -61,7 +61,7 @@ export default function TopList({
                         >
                             <TextDefault
                                 style={{
-                                    width: 22,
+                                    // width: 22,
                                     textAlign: "right",
                                     color: "#777",
                                     fontSize: 12,

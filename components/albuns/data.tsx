@@ -14,8 +14,38 @@ import { Album } from "@/lib/types";
 import { useRouter } from "expo-router";
 import * as Linking from "expo-linking";
 
+import { useCallback, useEffect, useState } from "react";
+import Animated, {
+    useAnimatedStyle,
+    useAnimatedScrollHandler,
+    useSharedValue,
+    interpolate,
+    Extrapolation,
+    withTiming,
+} from "react-native-reanimated";
+import { LinearGradient } from "expo-linear-gradient";
+
 export default function AlbumData({ data }: any) {
     const router = useRouter();
+
+    const [expanded, setExpanded] = useState(false);
+    const [fullHeight, setFullHeight] = useState(0);
+    const wikiHeight = useSharedValue(80);
+
+    const wikiStyle = useAnimatedStyle(() => ({
+        height: wikiHeight.value,
+    }));
+
+    const toggleWiki = () => {
+        if (fullHeight <= 80) return;
+
+        const next = !expanded;
+        setExpanded(next);
+        wikiHeight.value = withTiming(next ? fullHeight : 80, {
+            duration: 300,
+        });
+    };
+
     return (
         <View style={[styles.container, { marginTop: -24 }]}>
             <TextDefault style={styles.albumType}>
@@ -43,6 +73,48 @@ export default function AlbumData({ data }: any) {
                     Ouça no Spotify
                 </TextDefault>
             </Pressable>
+            {data.lastfmData?.wiki && (
+                <View style={{ zIndex: 10 }}>
+                    <Pressable style={styles.sec} onPress={toggleWiki}>
+                        <Animated.View
+                            style={[{ overflow: "hidden" }, wikiStyle]}
+                        >
+                            <View
+                                style={{
+                                    position: "absolute",
+                                    top: 0,
+                                    left: 0,
+                                    right: 0,
+                                }}
+                                onLayout={(e) => {
+                                    const h = e.nativeEvent.layout.height;
+                                    setFullHeight(h);
+                                    wikiHeight.value = expanded
+                                        ? h
+                                        : Math.min(h, 80);
+                                }}
+                            >
+                                <TextDefault style={styles.descriptionText}>
+                                    {data.lastfmData?.wiki?.content}
+                                </TextDefault>
+                            </View>
+
+                            {fullHeight > 80 && !expanded && (
+                                <LinearGradient
+                                    colors={["transparent", "#212223"]}
+                                    style={{
+                                        position: "absolute",
+                                        bottom: 0,
+                                        left: 0,
+                                        right: 0,
+                                        height: 40,
+                                    }}
+                                />
+                            )}
+                        </Animated.View>
+                    </Pressable>
+                </View>
+            )}
         </View>
     );
 }
@@ -117,17 +189,18 @@ const styles = StyleSheet.create({
         marginTop: 4,
     },
     spotifyButton: {
-        backgroundColor: "#A2BCF7",
+        backgroundColor: "#8065ef",
         borderWidth: 1,
-        borderColor: "#A2BCF7",
+        borderColor: "#8065ef",
         padding: 8,
         borderRadius: 999,
         marginTop: 16,
         width: 164,
         alignItems: "center",
+        marginBottom: 16,
     },
     spotifyText: {
-        color: "#161718",
+        color: "#eee",
         fontSize: 14,
         fontWeight: "500",
     },
@@ -139,5 +212,21 @@ const styles = StyleSheet.create({
     extraInfo: {
         color: "#777",
         fontSize: 14,
+    },
+    descriptionTitle: {
+        color: "#989898",
+        fontSize: 12,
+        fontWeight: "bold",
+    },
+    descriptionText: {
+        color: "#eee",
+        fontSize: 14,
+        lineHeight: 20,
+    },
+    sec: {
+        backgroundColor: "#212223",
+        padding: 16,
+        borderRadius: 12,
+        gap: 4,
     },
 });

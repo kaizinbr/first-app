@@ -70,20 +70,10 @@ export function useReview(id: string) {
                 signal,
             });
 
-            const review = data[0];
+            const review = data.review[0];
             if (!review) return null;
 
-            if (
-                __DEV__ &&
-                review.album?.tracks?.items?.[0]?.available_markets
-            ) {
-                console.warn(
-                    "[review] available_markets ainda chegou: confira se a API repassa ?market=BR ao Spotify",
-                );
-            }
-
-            return enxugarReview(review);
+            return review;
         },
-        staleTime: 1000 * 60,
     });
 }

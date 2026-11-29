@@ -40,10 +40,10 @@ export function LikeButton({
         initialLiked: isLikedByCurrentUser,
     });
 
-    console.log("Session data in LikeButton:", console.log(session));
-    console.log("User data in LikeButton:", console.log(data?.Like));
+    // console.log("Session data in LikeButton:", console.log(session));
+    // console.log("User data in LikeButton:", console.log(data?.Like));
 
-    console.log("Is current user liked this review:", isLikedByCurrentUser);
+    // console.log("Is current user liked this review:", isLikedByCurrentUser);
 
     useEffect(() => {}, [liked, count, ratingId]);
 

@@ -14,11 +14,16 @@ import { LinearGradient } from "expo-linear-gradient";
 import { AltArrowUpIcon } from "@solar-icons/react-native/linear/alt-arrow-up";
 import HomePage from "@/components/home/main";
 
+
+import { useBottomTabBarHeight } from "expo-router/build/layouts/TabsClient.js";
+
 export default function Index() {
     const insets = useSafeAreaInsets();
     const animatedRef = useAnimatedRef<Animated.FlatList<any>>();
     const scrollOffsetY = useSharedValue(0);
     const topButton = useSharedValue(0);
+    
+    const tabBarHeight = useBottomTabBarHeight();
 
     const handleScroll = useAnimatedScrollHandler({
         onScroll: (event) => {
@@ -81,7 +86,7 @@ export default function Index() {
                 style={[
                     {
                         position: "absolute",
-                        bottom: 16,
+                        bottom: tabBarHeight + 16,
                         right: "50%",
                         marginRight: -16,
                         zIndex: 30,

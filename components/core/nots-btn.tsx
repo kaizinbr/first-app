@@ -8,10 +8,8 @@ const POLL_INTERVAL = 30_000;
 
 export default function NotsBtn({
     color,
-    focused,
 }: {
     color: string;
-    focused: boolean;
 }) {
     const [hasUnread, setHasUnread] = useState(false);
     const isFetchingRef = useRef(false);
@@ -41,7 +39,7 @@ export default function NotsBtn({
                 appStateRef.current = nextState;
 
                 if (nextState === "active") {
-                    checkNotifications();
+                    // checkNotifications();
                 }
             },
         );
@@ -58,11 +56,7 @@ export default function NotsBtn({
 
     return (
         <View style={{ position: "relative" }}>
-            {focused ? (
-                <BellBold size={28} color={color as string} />
-            ) : (
-                <BellIcon size={26} color={color as string} />
-            )}
+            <BellIcon size={26} color={color as string} />
             {hasUnread && (
                 <View
                     style={{

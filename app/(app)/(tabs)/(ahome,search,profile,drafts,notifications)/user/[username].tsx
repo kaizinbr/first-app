@@ -21,11 +21,12 @@ export default function UserProfilePage() {
 
     const [loading, setLoading] = useState(true);
     const { data: userData, isLoading, isError, isPending } = useUser(username as string);
+    const { data: palette, isLoading: isPaletteLoading } = usePalette(userData?.avatar_url);
     const itsMe = userData?.id === session?.user?.id;
     
     return (
         <View style={styles.container}>
-            {isPending ? (
+            {isPending || isPaletteLoading ? (
                 <View style={styles.overlay}>
                     <ActivityIndicator size="large" color="#8065ef" />
                 </View>

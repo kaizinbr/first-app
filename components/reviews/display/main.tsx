@@ -20,7 +20,7 @@ import { VinylRecordIcon } from "@solar-icons/react-native/bold/vinyl-record";
 import { MenuDotsVerticalIcon } from "@solar-icons/react-native/bold/menu-dots-vertical";
 
 import api from "@/lib/api";
-import { Album, Review } from "@/lib/types";
+import { Album, Review, ReviewWithAlbum } from "@/lib/types";
 import {
     BottomSheetBackdrop,
     BottomSheetModal,
@@ -32,7 +32,14 @@ import { AltArrowLeftIcon } from "@solar-icons/react-native/linear/alt-arrow-lef
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import {
+    ActivityIndicator,
+    Platform,
+    Pressable,
+    RefreshControl,
+    StyleSheet,
+    View,
+} from "react-native";
 import Animated, {
     Extrapolation,
     interpolate,
@@ -42,20 +49,33 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CommentsSection from "./comments/comments-section";
-
+import {
+    selectBackgroundColor,
+    selectBackgroundGradient,
+} from "@/lib/util/selectRightColor";
 
 import { authClient } from "@/lib/auth-client";
+import usePalette from "@/lib/util/usePalette";
+import { darkenColor } from "@/lib/util/workWithColors";
+import { useReview } from "@/lib/queries/review";
 
 export default function ReviewAlbumScreen({
     reviewData,
-    mainColor,
-    accentColor,
 }: {
-    reviewData: Review;
-    mainColor: string;
-    accentColor: string;
+    reviewData: ReviewWithAlbum;
 }) {
+    // console.log(reviewData);
+    const { data, refetch, isError } = useReview(reviewData.id as string);
     const { data: session } = authClient.useSession();
+    const { data: palette } = usePalette(reviewData?.album.images[0].url);
+
+    const mainColor = palette
+        ? selectBackgroundColor(palette).background
+        : "#8065ef";
+    const accentColor = palette
+        ? selectBackgroundGradient(palette).accent
+        : "#8065ef";
+
     const insets = useSafeAreaInsets();
     const router = useRouter();
 
@@ -117,6 +137,7 @@ export default function ReviewAlbumScreen({
     const [itsMine, setItsMine] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    const [refreshing, setRefreshing] = useState(false);
     const [commentsRefreshKey, setCommentsRefreshKey] = useState(0);
 
     const refreshComments = useCallback(() => {
@@ -186,14 +207,13 @@ export default function ReviewAlbumScreen({
                 />
 
                 <Pressable
-                    onPress={() => router.back()}
-                    style={[styles.backButton, { top: insets.top + 4 }]}
-                >
-                    <AltArrowLeftIcon size={32} color="#eee" />
-                </Pressable>
-
-                <Pressable
-                    style={[styles.dotsBtn, { top: insets.top + 4 }]}
+                    style={[
+                        styles.dotsBtn,
+                        {
+                            top: insets.top + 4,
+                            backgroundColor: darkenColor(mainColor, 0.3),
+                        },
+                    ]}
                     onPress={openSheet}
                 >
                     <MenuDotsVerticalIcon
@@ -208,6 +228,26 @@ export default function ReviewAlbumScreen({
                     scrollEventThrottle={16}
                     showsVerticalScrollIndicator={false}
                     style={{ zIndex: 1, flex: 1, position: "relative" }}
+
+                    refreshControl={
+                        <RefreshControl
+                            refreshing={refreshing}
+                            onRefresh={() => {
+                                setRefreshing(true);
+                                refetch();
+                                setRefreshing(false);
+                            }}
+                            progressViewOffset={
+                                Platform.OS === "android" ? 24 + insets.top : 0
+                            }
+                            progressBackgroundColor="#282828"
+                            colors={["#8065ef", "#8065ef"]}
+                            style={{
+                                borderWidth: 0.5,
+                                borderColor: "#56595D",
+                            }}
+                        />
+                    }
                 >
                     <View
                         style={{
@@ -500,9 +540,15 @@ const styles = StyleSheet.create({
         zIndex: 11,
         width: 40,
         height: 40,
+        backgroundColor: "rgba(22,23,24,0.7)",
+        alignItems: "center",
         justifyContent: "center",
-        alignItems: "flex-end",
-        // backgroundColor: "rgba(255,255,255,0.05)",
+        borderRadius: 999,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.3,
+        shadowRadius: 4,
+        elevation: 5,
     },
 
     // AQUI ESTÁ O SEGREDO DO ENCAIXE PERFEITO

@@ -48,7 +48,6 @@ const styles = StyleSheet.create({
         color: "#eeeeee",
         alignItems: "center",
         width: "100%",
-        marginBottom: 100,
     },
     main: {
         flex: 1,

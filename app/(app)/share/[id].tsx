@@ -9,64 +9,25 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { Palette } from "@/lib/types";
 
 import ShareReview from "@/components/reviews/share/main";
+import { useReview } from "@/lib/queries/review";
+import usePalette from "@/lib/util/usePalette";
 
 export default function ReviewPage() {
     const { id } = useLocalSearchParams();
     console.log("id from params:", id);
+        const { data: reviewData, isPending, isError } = useReview(id as string);
+                const { data: palette } = usePalette(reviewData?.album.images[0].url);
 
-    const [reviewData, setReviewData] = useState<Review | null>(null);
-    const [albumData, setAlbumData] = useState<Album | null>(null);
     const [notfound, setNotFound] = useState(false);
 
     const [colors, setColors] = useState<Palette | any>(null);
-    const [palette, setPalette] = useState<Palette | any>(null);
 
-    useEffect(() => {
-        const fetchReviewData = async () => {
-            setReviewData(null);
-            // console.log("Fetching album data for id:", id, albumData);
-            const response = await api.get(`/reviews/${id}`);
-            try {
-                if (!response || response.data.length === 0) {
-                    console.error("No review data found for id:", id);
-                    setNotFound(true);
-                    return;
-                }
-
-                console.log(
-                    "Review data fetched successfully:",
-                    response.data[0].id,
-                );
-                setReviewData(response.data[0]);
-
-                setAlbumData(response.data[0].album);
-
-                if (
-                    response.data[0].album.images &&
-                    response.data[0].album.images.length > 0
-                ) {
-                    const imageUrl = response.data[0].album.images[0].url;
-
-                    const palette = await getPalette(imageUrl, { quality: 10 });
-                    setPalette(palette);
-                }
-            } catch (error) {
-                console.error("Error fetching review data:", error);
-                setNotFound(true);
-                console.log("Error details:", {
-                    reviewDataRes: response,
-                });
-            }
-        };
-        fetchReviewData();
-    }, [id]);
 
     return (
         <>
-            {reviewData && palette && albumData ? (
+            {reviewData && palette ? (
                 <ShareReview
                     reviewData={reviewData}
-                    albumData={albumData}
                     palette={palette}
                 />
             ) : notfound ? (
