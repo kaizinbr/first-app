@@ -21,13 +21,13 @@ import Animated, {
     useSharedValue,
 } from "react-native-reanimated";
 
-import { Plane2Icon } from '@solar-icons/react-native/bold/plane-2'
-import { TextBoldSquareIcon } from '@solar-icons/react-native/bold/text-bold-square'
-import { TextBoldSquareIcon as TextBoldSquareOutline } from '@solar-icons/react-native/linear/text-bold-square'
-import { TextItalicSquareIcon } from '@solar-icons/react-native/bold/text-italic-square'
-import { TextItalicSquareIcon as TextItalicSquareOutline } from '@solar-icons/react-native/linear/text-italic-square'
+import { Plane2Icon } from "@solar-icons/react-native/bold/plane-2";
+import { TextBoldSquareIcon } from "@solar-icons/react-native/bold/text-bold-square";
+import { TextBoldSquareIcon as TextBoldSquareOutline } from "@solar-icons/react-native/linear/text-bold-square";
+import { TextItalicSquareIcon } from "@solar-icons/react-native/bold/text-italic-square";
+import { TextItalicSquareIcon as TextItalicSquareOutline } from "@solar-icons/react-native/linear/text-italic-square";
 
-
+import { useCurrentUser } from "@/lib/queries/current-user-profile";
 
 import { AvatarNoPress } from "@/components/core/avatar";
 import TextDefault from "@/components/core/text-core";
@@ -57,6 +57,8 @@ export function CommentInput({
     const ref = useRef<EnrichedMarkdownTextInputInstance>(null);
     const insets = useSafeAreaInsets();
     const { height: windowHeight } = useWindowDimensions();
+
+    const { data, isLoading } = useCurrentUser();
 
     const [styleState, setStyleState] = useState<StyleState | null>(null);
     const [markdown, setMarkdown] = useState("");
@@ -100,12 +102,8 @@ export function CommentInput({
     const containerStyle = useAnimatedStyle(() => {
         const kbHeight = keyboardHeight.value;
         const isKeyboardOpen = kbHeight > 0;
-
-        console.log("Keyboard height:", kbHeight);
         return {
-            bottom: isKeyboardOpen
-                ? kbHeight - tabBarHeight
-                : 0,
+            bottom: isKeyboardOpen ? kbHeight + 8 : tabBarHeight,
         };
     });
 
@@ -114,7 +112,7 @@ export function CommentInput({
         const isKeyboardOpen = kbHeight > 0;
 
         return {
-            paddingBottom: isKeyboardOpen ? 0 : 8,
+            paddingBottom: isKeyboardOpen ? 0 : 0,
         };
     });
 
@@ -154,7 +152,7 @@ export function CommentInput({
         (user: Suggestion) => {
             const newMarkdown = markdown.replace(
                 MENTION_REGEX,
-                `[@${user.username}](${user.username}) `,
+                `[@${user.username}](${user.id}) `,
             );
             setSuggestions([]);
             setMentionQuery(null);
@@ -243,31 +241,122 @@ export function CommentInput({
                     </View>
                 )}
 
-                <View style={styles.row}>
-                    <Pressable
-                        onPress={() => ref.current?.toggleBold()}
-                        hitSlop={8}
-                        style={styles.toolbarBtn}
+                <View
+                    style={[
+                        styles.row,
+                        { flexDirection: keyboardVisible ? "column" : "row" },
+                    ]}
+                >
+                    <View
+                        style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            gap: 8,
+                            flex: 1,
+                        }}
                     >
-                        {styleState?.bold.isActive ? (
-                            <TextBoldSquareIcon size={22} color="#fff" />
-                        ) : (
-                            <TextBoldSquareOutline size={22} color="#888" />
-                        )}
-                    </Pressable>
-
-                    <Pressable
-                        onPress={() => ref.current?.toggleItalic()}
-                        hitSlop={8}
-                        style={styles.toolbarBtn}
+                        <AvatarNoPress data={data} size={36} />
+                        <EnrichedMarkdownTextInput
+                            ref={ref}
+                            placeholder="Adicione um comentário..."
+                            placeholderTextColor="#555"
+                            onChangeState={setStyleState}
+                            onChangeMarkdown={handleChangeMarkdown}
+                            style={styles.input}
+                            markdownStyle={{
+                                strong: { color: "#fff" },
+                                em: { color: "#aaa" },
+                                link: { color: "#8065ef", underline: false },
+                            }}
+                            multiline
+                            scrollEnabled={true}
+                        />
+                    </View>
+                    <View
+                        style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            gap: 8,
+                            flex: keyboardVisible ? 1 : 0,
+                            width: keyboardVisible ? "100%" : "auto",
+                            justifyContent: keyboardVisible
+                                ? "space-between"
+                                : "flex-end",
+                        }}
                     >
-                        {styleState?.italic.isActive ? (
-                            <TextItalicSquareIcon size={22} color="#fff" />
-                        ) : (
-                            <TextItalicSquareOutline size={22} color="#888" />
+                        {keyboardVisible && (
+                            <View
+                                style={{
+                                    flexDirection: "row",
+                                    alignItems: "center",
+                                    gap: 8,
+                                }}
+                            >
+                                <Pressable
+                                    onPress={() => ref.current?.toggleBold()}
+                                    hitSlop={8}
+                                    style={styles.toolbarBtn}
+                                >
+                                    {styleState?.bold.isActive ? (
+                                        <TextBoldSquareIcon
+                                            size={22}
+                                            color="#fff"
+                                        />
+                                    ) : (
+                                        <TextBoldSquareOutline
+                                            size={22}
+                                            color="#888"
+                                        />
+                                    )}
+                                </Pressable>
+                                <Pressable
+                                    onPress={() => ref.current?.toggleItalic()}
+                                    hitSlop={8}
+                                    style={styles.toolbarBtn}
+                                >
+                                    {styleState?.italic.isActive ? (
+                                        <TextItalicSquareIcon
+                                            size={22}
+                                            color="#fff"
+                                        />
+                                    ) : (
+                                        <TextItalicSquareOutline
+                                            size={22}
+                                            color="#888"
+                                        />
+                                    )}
+                                </Pressable>
+                            </View>
                         )}
-                    </Pressable>
-
+                        <Pressable
+                            onPress={handleSubmit}
+                            disabled={!markdown.trim() || submitting}
+                            hitSlop={8}
+                            style={[
+                                styles.toolbarSendBtn,
+                                {
+                                    backgroundColor: markdown.trim()
+                                        ? "#8065ef"
+                                        : "#333",
+                                },
+                            ]}
+                        >
+                            {submitting ? (
+                                <ActivityIndicator size="small" color="#fff" />
+                            ) : (
+                                <Plane2Icon
+                                    size={20}
+                                    color={markdown.trim() ? "#fff" : "#999"}
+                                />
+                            )}
+                        </Pressable>
+                    </View>
+                </View>
+                {/* <View style={styles.row}>
+                    <AvatarNoPress
+                        data={data}
+                        size={28}
+                    />
                     <EnrichedMarkdownTextInput
                         ref={ref}
                         placeholder="Adicione um comentário..."
@@ -306,7 +395,7 @@ export function CommentInput({
                             />
                         )}
                     </Pressable>
-                </View>
+                </View> */}
             </Animated.View>
         </Animated.View>
     );
@@ -315,14 +404,18 @@ export function CommentInput({
 const styles = StyleSheet.create({
     container: {
         position: "absolute",
-        left: 0,
-        right: 0,
-        width: "100%",
+        left: 8,
+        right: 8,
         justifyContent: "flex-end",
         zIndex: 10,
+        backgroundColor: "#212223",
+        borderRadius: 18,
+        overflow: "hidden",
+        borderWidth: 1,
+        borderColor: "#333",
     },
     sheet: {
-        backgroundColor: "#161718",
+        backgroundColor: "#212223",
         borderTopWidth: StyleSheet.hairlineWidth,
         borderTopColor: "#222",
     },
@@ -330,20 +423,23 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "flex-end",
         gap: 8,
-        paddingHorizontal: 16,
+        paddingHorizontal: 8,
         paddingVertical: 10,
-        backgroundColor: "#161718",
         // Removi a borda daqui e passei para o sheet para um visual mais contínuo
     },
     toolbarBtn: {
         paddingBottom: 2,
-        minHeight: 28,
+        minHeight: 36,
+        alignItems: "flex-end",
+        justifyContent: "flex-end",
     },
     toolbarSendBtn: {
         padding: 8,
         borderRadius: 999,
         alignItems: "center",
         justifyContent: "center",
+        height: 36,
+        width: 36,
     },
     input: {
         flex: 1,
@@ -353,11 +449,8 @@ const styles = StyleSheet.create({
         minHeight: 28,
     },
     suggestions: {
-        backgroundColor: "#1a1a1a",
-        borderWidth: StyleSheet.hairlineWidth,
+        borderBottomWidth: StyleSheet.hairlineWidth,
         borderColor: "#333",
-        borderRadius: 8,
-        marginHorizontal: 16,
         marginBottom: 8, // Dei um pequeno respiro extra entre os mentions e a barra
         marginTop: 8,
         maxHeight: 160,

@@ -60,8 +60,8 @@ export default function ReviewContent({ review }: { review: Review }) {
                         onPress={() =>
                             router.push({
                                 pathname:
-                                    "/(app)/(tabs)/(ahome)/user/[username]",
-                                params: { username: review.Profile.username },
+                                    "/(app)/(tabs)/(ahome)/user/[id]",
+                                params: { id: review.Profile.id },
                             })
                         }
                     >
@@ -81,8 +81,8 @@ export default function ReviewContent({ review }: { review: Review }) {
                         Linking.openURL(url);
                     } else {
                         router.push({
-                            pathname: "/(app)/(tabs)/(drafts)/user/[username]",
-                            params: { username: url.replace("@", "") },
+                            pathname: "/(app)/(tabs)/(drafts)/user/[id]",
+                            params: { id: url.replace("@", "") },
                         });
                     }
                 }}

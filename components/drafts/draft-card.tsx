@@ -9,11 +9,13 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { EnrichedMarkdownText } from "react-native-enriched-markdown";
 
-import { TrashBinMinimalisticIcon } from '@solar-icons/react-native/linear/trash-bin-minimalistic'
+import { TrashBinMinimalisticIcon } from "@solar-icons/react-native/linear/trash-bin-minimalistic";
 
 import ConfirmModal from "@/components/core/confirm-modal";
 
 import { DraftStorage, ReviewDraft } from "@/store/reviewSessionStore";
+
+import { useAlbum } from "@/lib/queries/album";
 
 const MAX_PREVIEW_CHARS = 500;
 
@@ -25,10 +27,9 @@ export default function DraftCard({
     onRefresh: () => void;
 }) {
     const router = useRouter();
-    const { data: session } = authClient.useSession();
-    // console.log("DraftCard renderizado com draft:", draft);
+    
+    const { data, refetch } = useAlbum(draft.albumId);
 
-    const [albumData, setAlbumData] = useState<SpotifyAlbum | null>(null);
     const [content, setContent] = useState<{
         jsonContent: any;
         html: string;
@@ -42,20 +43,6 @@ export default function DraftCard({
     const isTruncated = draft.reviewText
         ? draft.reviewText.length > MAX_PREVIEW_CHARS
         : false;
-
-    useEffect(() => {
-        const fecthAlbumData = async () => {
-            try {
-                const response = await api.get(`/albuns/${draft.albumId}`);
-                setAlbumData(response.data);
-                // console.log("Content fetched successfully:", content.html);
-            } catch (error) {
-                console.error("Error fetching content:", error);
-            }
-        };
-
-        fecthAlbumData();
-    }, []);
 
     // menu
 
@@ -89,17 +76,17 @@ export default function DraftCard({
                 ]}
             >
                 <View style={styles.card}>
-                    {albumData ? (
+                    {data ? (
                         <>
                             <Image
-                                source={{ uri: albumData?.images[0].url }}
+                                source={{ uri: data?.images[0].url }}
                                 style={styles.cardImage}
                             />
                             <View style={styles.cardContent}>
                                 <TextDefault style={styles.cardTitle}>
-                                    {albumData.name} de{" "}
-                                    {albumData.artists
-                                        .map((artist) => artist.name)
+                                    {data.name} de{" "}
+                                    {data.artists
+                                        .map((artist: { name: any; }) => artist.name)
                                         .join(", ")}
                                 </TextDefault>
                                 <TextDefault style={styles.cardText}>
@@ -229,7 +216,7 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         gap: 8,
         backgroundColor: "#212223",
-        borderRadius: 12,
+        borderRadius: 24,
         padding: 16,
     },
     cardImage: {

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, StyleSheet, Pressable, Share, Alert } from "react-native";
-import { ShareIcon } from '@solar-icons/react-native/linear/share';
+import { ShareIcon } from '@solar-icons/react-native/bold/share';
 
 export default function ShareBtn({ type, url }: { type: string; url: string }) {
     const onShare = async () => {

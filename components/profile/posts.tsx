@@ -33,7 +33,7 @@ export default function PostsRoute({ data }: { data: UserProfile }) {
         isRefetching,
         refresh,
     } = useReviews({
-        endpoint: `/users/${data.username}/reviews`,
+        endpoint: `/users/${data.id}/reviews`,
         sort,
     });
 

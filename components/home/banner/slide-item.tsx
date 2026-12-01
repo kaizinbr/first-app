@@ -80,7 +80,7 @@ export const SlideItem: React.FC<Props> = (props) => {
                         alignItems: "flex-start",
                         justifyContent: "flex-start",
                         backgroundColor: mainColor,
-                        borderRadius: 24,
+                        borderRadius: 32,
                         overflow: "hidden",
                     }}
                     {...animatedViewProps}

@@ -114,7 +114,7 @@ export default function RatingBarChart({
         const fetchBuckets = async () => {
             try {
                 const response = await api.get(
-                    `/users/${data.lowername}/reviews/chart`,
+                    `/users/${data.id}/reviews/chart`,
                 );
                 console.log("Fetched rating buckets:", response.data.buckets);
                 setBuckets(response.data.buckets);

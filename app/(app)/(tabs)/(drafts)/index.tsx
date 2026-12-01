@@ -11,14 +11,14 @@ import {
     ActivityIndicator,
     Pressable,
 } from "react-native";
-
+import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import TextDefault from "@/components/core/text-core";
 import { useRouter } from "expo-router";
 import DraftCard from "@/components/drafts/draft-card";
 
-import { TrashBinMinimalisticIcon } from '@solar-icons/react-native/bold/trash-bin-minimalistic'
-import { MenuDotsVerticalIcon } from '@solar-icons/react-native/bold/menu-dots-vertical'
+import { TrashBinMinimalisticIcon } from "@solar-icons/react-native/bold/trash-bin-minimalistic";
+import { MenuDotsVerticalIcon } from "@solar-icons/react-native/bold/menu-dots-vertical";
 
 import {
     BottomSheetBackdrop,
@@ -28,10 +28,12 @@ import {
 } from "@gorhom/bottom-sheet";
 import ConfirmModal from "@/components/core/confirm-modal";
 import { ShareLargeBtn } from "@/components/core/share-btn";
+import { useBottomTabBarHeight } from "expo-router/build/layouts/TabsClient.js";
 
 export default function Drafts() {
     const insets = useSafeAreaInsets();
     const router = useRouter();
+    const tabBarHeight = useBottomTabBarHeight();
     const [drafts, setDrafts] = useState<ReviewDraft[]>([]);
 
     const [refreshing, setRefreshing] = useState(false);
@@ -79,12 +81,35 @@ export default function Drafts() {
     };
 
     return (
-        <KeyboardAvoidingView
-            style={{ flex: 1 }}
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-        >
-            <View style={[styles.main, { paddingTop: insets.top + 16 }]}>
-                <View
+        <View style={{ flex: 1 }}>
+            <View
+                style={[styles.statusBarBg, { height: insets.top + 24 }]}
+                pointerEvents="none"
+            >
+                <LinearGradient
+                    colors={["#161718", "transparent"]}
+                    style={StyleSheet.absoluteFill}
+                />
+            </View>
+            <View
+                style={[
+                    styles.floatingBtn,
+                    { top: insets.top + 4, paddingHorizontal: 16, left: 16 },
+                ]}
+            >
+                <TextDefault style={styles.title}>Rascunhos</TextDefault>
+            </View>
+            <View
+                style={[
+                    styles.floatingBtn,
+                    { top: insets.top + 4, width: 40, right: 16 },
+                ]}
+            >
+                <Pressable onPress={openSheet}>
+                    <MenuDotsVerticalIcon color="#eee" />
+                </Pressable>
+            </View>
+            {/* <View
                     style={{
                         width: "100%",
                         flexDirection: "row",
@@ -92,19 +117,24 @@ export default function Drafts() {
                         alignItems: "center",
                         paddingHorizontal: 16,
                         marginBottom: 8,
+                        position: "absolute",
+                        top: insets.top + 4,
                     }}
                 >
                     <TextDefault style={styles.title}>Rascunhos</TextDefault>
-                    <Pressable
-                        onPress={openSheet}
-                    >
+                    <Pressable onPress={openSheet}>
                         <MenuDotsVerticalIcon color="#eee" />
                     </Pressable>
-                </View>
-
+                </View> */}
+            <View style={[styles.main]}>
                 <FlatList
                     style={{ width: "100%" }}
-                    contentContainerStyle={{ padding: 16, gap: 12 }}
+                    contentContainerStyle={{
+                        padding: 16,
+                        gap: 12,
+                        paddingBottom: tabBarHeight + 16,
+                        paddingTop: insets.top + 60,
+                    }}
                     data={drafts}
                     keyExtractor={(item) => String(item.albumId)}
                     renderItem={({ item }) => (
@@ -115,8 +145,27 @@ export default function Drafts() {
                             Nenhum rascunho salvo.
                         </TextDefault>
                     }
-                    ListFooterComponent={<View style={{ height: 38 }} />}
                     refreshing={refreshing}
+
+                    refreshControl={
+                        <RefreshControl
+                            refreshing={refreshing}
+                            onRefresh={() => {
+                                setRefreshing(true);
+                                onRefresh();
+                                setRefreshing(false);
+                            }}
+                            progressViewOffset={
+                                Platform.OS === "android" ? 24 + insets.top : 0
+                            }
+                            progressBackgroundColor="#282828"
+                            colors={["#8065ef", "#8065ef"]}
+                            style={{
+                                borderWidth: 0.5,
+                                borderColor: "#56595D",
+                            }}
+                        />
+                    }
                     onRefresh={onRefresh}
                     showsVerticalScrollIndicator={false}
                 />
@@ -128,7 +177,10 @@ export default function Drafts() {
                 enablePanDownToClose
                 topInset={insets.top}
                 // containerStyle={{ zIndex: 1000 }}
-                backgroundStyle={{ backgroundColor: "#161718" }}
+                backgroundStyle={{
+                    backgroundColor: "#161718",
+                    borderRadius: 32,
+                }}
                 handleIndicatorStyle={{ backgroundColor: "#555" }}
                 backdropComponent={(props) => (
                     <BottomSheetBackdrop
@@ -190,7 +242,7 @@ export default function Drafts() {
                     <ActivityIndicator size="large" color="#8065ef" />
                 </View>
             )}
-        </KeyboardAvoidingView>
+        </View>
     );
 }
 
@@ -204,7 +256,7 @@ const styles = StyleSheet.create({
     },
     title: {
         color: "#eee",
-        fontSize: 22,
+        fontSize: 18,
         fontWeight: "800",
         alignSelf: "flex-start",
     },
@@ -254,5 +306,28 @@ const styles = StyleSheet.create({
     extraInfo: {
         color: "#777",
         fontSize: 14,
+    },
+    statusBarBg: {
+        position: "absolute",
+        top: 0,
+        left: 0,
+        right: 0,
+        backgroundColor: "transparent",
+        zIndex: 10,
+    },
+
+    floatingBtn: {
+        position: "absolute",
+        zIndex: 11,
+        height: 40,
+        justifyContent: "center",
+        backgroundColor: "rgba(22,23,24,0.7)",
+        alignItems: "center",
+        borderRadius: 999,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.3,
+        shadowRadius: 4,
+        elevation: 5,
     },
 });

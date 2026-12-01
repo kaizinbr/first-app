@@ -1,11 +1,11 @@
 import { AvatarNoPress } from "@/components/core/avatar";
 import TextDefault from "@/components/core/text-core";
 import { AlbumCard } from "@/components/home/album-section";
-import { TextBoldIcon } from '@solar-icons/react-native/bold/text-bold'
-import { TextCrossIcon } from '@solar-icons/react-native/bold/text-cross'
-import { TextItalicIcon } from '@solar-icons/react-native/bold/text-italic'
-import { TextUnderlineIcon } from '@solar-icons/react-native/bold/text-underline'
 import api from "@/lib/api";
+import { TextBoldIcon } from "@solar-icons/react-native/bold/text-bold";
+import { TextCrossIcon } from "@solar-icons/react-native/bold/text-cross";
+import { TextItalicIcon } from "@solar-icons/react-native/bold/text-italic";
+import { TextUnderlineIcon } from "@solar-icons/react-native/bold/text-underline";
 
 import { Album, ReviewWithAlbum } from "@/lib/types";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -165,7 +165,7 @@ export default function PostEditor({
         (user: Suggestion) => {
             const newMarkdown = markdownRef.current.replace(
                 MENTION_REGEX,
-                `[@${user.username}](${user.username}) `,
+                `[@${user.username}](${user.id}) `,
             );
             setSuggestions([]);
             setMarkdown(newMarkdown);

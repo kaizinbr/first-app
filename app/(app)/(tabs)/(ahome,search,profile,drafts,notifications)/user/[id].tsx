@@ -15,12 +15,12 @@ import usePalette from "@/lib/util/usePalette";
 import TextDefault from "@/components/core/text-core";
 
 export default function UserProfilePage() {
-    const { username } = useLocalSearchParams();
-    console.log("Username from params:", username);
+    const { id } = useLocalSearchParams();
+    console.log("id from params:", id);
     const { data: session } = authClient.useSession();
 
     const [loading, setLoading] = useState(true);
-    const { data: userData, isLoading, isError, isPending } = useUser(username as string);
+    const { data: userData, isLoading, isError, isPending } = useUser(id as string);
     const { data: palette, isLoading: isPaletteLoading } = usePalette(userData?.avatar_url);
     const itsMe = userData?.id === session?.user?.id;
     

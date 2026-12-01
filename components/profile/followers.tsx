@@ -9,9 +9,9 @@ import UserCards from "@/components/core/user-cards";
 
 import { useUserFollowers } from "@/lib/queries/user";
 
-export default function FollowingRoute({ data }: { data: UserProfile }) {
+export default function FollowersRoute({ data }: { data: UserProfile }) {
     const { data: userFollowersData, isLoading } = useUserFollowers(
-        data.username,
+        data.id,
     );
 
     return (

@@ -24,7 +24,7 @@ export default function WishlistRoute({ data }: { data: UserProfile }) {
     const { width } = useWindowDimensions();
     const itemSize = (width - 48 - GAP * (COLUMNS + 1)) / COLUMNS;
 
-    const { data: wishlistData, isLoading } = useUserWishlist(data.username);
+    const { data: wishlistData, isLoading } = useUserWishlist(data.id);
 
     return (
         <Tabs.ScrollView

@@ -301,7 +301,7 @@ export default function ReviewAlbumScreen({
                     snapPoints={snapPoints}
                     enablePanDownToClose
                     topInset={insets.top}
-                    backgroundStyle={{ backgroundColor: "#161718" }}
+                backgroundStyle={{ backgroundColor: "#161718", borderRadius: 32 }}
                     handleIndicatorStyle={{ backgroundColor: "#555" }}
                     enableDynamicSizing={true}
                     maxDynamicContentSize={500}
@@ -424,10 +424,10 @@ export default function ReviewAlbumScreen({
                                 onPress={() => {
                                     router.push({
                                         pathname:
-                                            "/(app)/(tabs)/(ahome)/user/[username]",
+                                            "/(app)/(tabs)/(ahome)/user/[id]",
                                         params: {
-                                            username:
-                                                reviewData.Profile.username,
+                                            id:
+                                                reviewData.Profile.id,
                                         },
                                     });
                                     dismiss();

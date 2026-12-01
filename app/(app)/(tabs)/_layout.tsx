@@ -38,10 +38,6 @@ export default function TabsDynamicLayout() {
 
     const { data: profile, isLoading } = useCurrentUser();
 
-    const [isProfilePublic, setIsProfilePublic] = useState<boolean | null>(
-        null,
-    );
-
     // if (isPending || isLoading) {
     //     return (
     //         <View

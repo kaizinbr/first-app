@@ -16,13 +16,13 @@ import {
 import { AvatarNoPress } from "@/components/core/avatar";
 import TextDefault from "@/components/core/text-core";
 import { AlbumCard } from "@/components/home/album-section";
-import { Album, ReviewWithAlbum } from "@/lib/types";
 import api from "@/lib/api";
+import { Album, ReviewWithAlbum } from "@/lib/types";
 
-import { TextBoldIcon } from '@solar-icons/react-native/bold/text-bold'
-import { TextCrossIcon } from '@solar-icons/react-native/bold/text-cross'
-import { TextItalicIcon } from '@solar-icons/react-native/bold/text-italic'
-import { TextUnderlineIcon } from '@solar-icons/react-native/bold/text-underline'
+import { TextBoldIcon } from "@solar-icons/react-native/bold/text-bold";
+import { TextCrossIcon } from "@solar-icons/react-native/bold/text-cross";
+import { TextItalicIcon } from "@solar-icons/react-native/bold/text-italic";
+import { TextUnderlineIcon } from "@solar-icons/react-native/bold/text-underline";
 
 interface Suggestion {
     id: string;
@@ -172,7 +172,7 @@ export default function PostEditor({
         (user: Suggestion) => {
             const newMarkdown = markdownRef.current.replace(
                 MENTION_REGEX,
-                `[@${user.username}](${user.username}) `,
+                `[@${user.username}](${user.id}) `,
             );
 
             setSuggestions([]);

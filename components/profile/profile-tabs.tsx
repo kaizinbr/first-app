@@ -21,6 +21,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ColorThiefColorData } from "expo-color-thief-native";
 
+import { useCurrentUser } from "@/lib/queries/current-user-profile";
 import {
     useUser,
     useUserWishlist,
@@ -28,7 +29,11 @@ import {
     useUserFollowings,
 } from "@/lib/queries/user";
 import { useLastfm } from "@/lib/queries/lastfm";
-import { useLastfmTop, useLastfmCover } from "@/lib/queries/lastfm-stats";
+import {
+    useLastfmGenres,
+    useLastfmSummary,
+    useLastfmTop,
+} from "@/lib/queries/lastfm-stats";
 
 import usePalette from "@/lib/util/usePalette";
 import LastFmRoute from "@/components/profile/lastfm/lastfm-page";
@@ -44,17 +49,26 @@ export default function ProfileTabs({
 
     const FIXED_BAR_HEIGHT = insets.top + 50;
 
-    const { data: userData, refetch } = useUser(data.username);
+    const { refetch } = useUser(data.id);
+    const { refetch: refetchCurrentUser } = useCurrentUser();
+    const {  refetch: refetchFollowers } =
+        useUserFollowers(data.id);
+    const { refetch: refetchFollowings } =
+        useUserFollowings(data.id);
+    const { refetch: refetchWishlist } = useUserWishlist(data.id);
+    const { refetch: refetchLastfm } = useLastfm(data.id);
+    const { refetch: refetchLastfmTopArtists } = useLastfmTop(data.id, "artists", { period: "1month" });
+    const { refetch: refetchLastfmTopAlbums } = useLastfmTop(data.id, "albums", { period: "1month" });
+    const { refetch: refetchLastfmTopTracks } = useLastfmTop(data.id, "tracks", { period: "1month" });
+    const { refetch: refetchLastfmGenres } = useLastfmGenres(data.id, {
+        period: "1month",
+    });
+    const { refetch: refetchLastfmSummary } = useLastfmSummary(data.id, {
+        period: "1month",
+    });
 
-    const { data: userFollowersData, refetch: refetchFollowers } =
-        useUserFollowers(data.username);
 
-    const { data: userFollowingsData, refetch: refetchFollowings } =
-        useUserFollowings(data.username);
 
-    const { refetch: refetchWishlist } = useUserWishlist(data.username);
-
-    const { data: lastfmData, refetch: refetchLastfm } = useLastfm(data.username);
 
     const { data: palette } = usePalette(data?.avatar_url, {
         quality: 10,
@@ -65,10 +79,16 @@ export default function ProfileTabs({
     const onRefresh = React.useCallback(async () => {
         setRefreshing(true);
         await refetch();
+        await refetchCurrentUser();
         await refetchFollowers();
         await refetchFollowings();
         await refetchWishlist();
         await refetchLastfm();
+        await refetchLastfmTopArtists();
+        await refetchLastfmTopAlbums();
+        await refetchLastfmTopTracks();
+        await refetchLastfmGenres();
+        await refetchLastfmSummary();
         setRefreshing(false);
     }, [refetch, refetchWishlist]);
 
@@ -83,11 +103,7 @@ export default function ProfileTabs({
                     <RefreshControl
                         refreshing={refreshing}
                         onRefresh={() => {
-                            void refetch();
-                            void refetchWishlist();
-                            void refetchFollowers();
-                            void refetchFollowings();
-                            void refetchLastfm();
+                            onRefresh();
                         }}
                         progressViewOffset={
                             Platform.OS === "android" ? 24 + insets.top : 0

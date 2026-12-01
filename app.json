@@ -27,6 +27,19 @@
         "userInterfaceStyle": "dark",
         "plugins": [
             "expo-router",
+            
+            [
+                "expo-splash-screen",
+                {
+                    "backgroundColor": "#8065ef",
+                    "image": "./assets/images/splash-icon.png",
+                    "dark": {
+                        "image": "./assets/images/splash-icon.png",
+                        "backgroundColor": "#8065ef"
+                    },
+                    "imageWidth": 200
+                }
+            ],
             "expo-system-ui",
             [
                 "expo-font",

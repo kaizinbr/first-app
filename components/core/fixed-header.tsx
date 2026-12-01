@@ -18,7 +18,7 @@ import FavoriteAlbumBtn from "@/components/albuns/favorite-album-btn";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { AltArrowLeftIcon } from "@solar-icons/react-native/outline/alt-arrow-left";
+import { AltArrowLeftIcon } from "@solar-icons/react-native/linear/alt-arrow-left";
 import FavoriteArtistBtn from "@/components/artists/favorite-artist-btn";
 
 export default function FixedHeader({

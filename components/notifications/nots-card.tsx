@@ -191,11 +191,11 @@ export default function NotsCard({
                         setSeen();
                         router.push({
                             pathname:
-                                "/(app)/(tabs)/(notifications)/user/[username]",
+                                "/(app)/(tabs)/(notifications)/user/[id]",
                             params: {
-                                username:
+                                id:
                                     nots.Profile_Notification_sender_idToProfile
-                                        .username,
+                                        .id,
                             },
                         });
                     }}

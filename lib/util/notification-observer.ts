@@ -34,8 +34,8 @@ export default function NotificationObserver() {
                         });
                     } else if (data?.type === "follow") {
                         router.push({
-                            pathname: "/(app)/(tabs)/(ahome)/user/[username]",
-                            params: { username: data.username as string },
+                            pathname: "/(app)/(tabs)/(ahome)/user/[id]",
+                            params: { id: data.id as string },
                         });
                     }
 

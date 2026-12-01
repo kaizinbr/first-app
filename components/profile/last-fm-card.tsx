@@ -30,7 +30,7 @@ export default function PlayingOnLastFM({
         queryKey: ["lastfm-playing", data.username],
         queryFn: async () => {
             const response = await api(
-                `/users/${data.username}/lastfm/playing`,
+                `/users/${data.id}/lastfm/playing`,
             );
             return response.data.recenttracks.track[0] ?? null;
         },

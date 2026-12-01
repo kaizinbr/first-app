@@ -73,7 +73,7 @@ export function AlbumCard({
                     end={{ x: 1, y: 0.5 }}
                     style={{
                         padding: 12,
-                        borderRadius: 14,
+                        borderRadius: 24,
                         borderWidth: 1,
                         borderColor: "#333",
                         flexDirection: "row",
@@ -85,7 +85,7 @@ export function AlbumCard({
                         style={{
                             width: imgSize,
                             height: imgSize,
-                            borderRadius: 8,
+                            borderRadius: 16,
                             objectFit: "cover",
                         }}
                     />

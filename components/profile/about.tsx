@@ -113,7 +113,7 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
                                     }}
                                 />
                             )}
-                            style={{ padding: 0 }}
+                            style={{ padding: 0,  }}
                             listKey="albuns"
                         />
                     </View>

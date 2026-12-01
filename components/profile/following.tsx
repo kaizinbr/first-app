@@ -11,7 +11,7 @@ import { useUserFollowings } from "@/lib/queries/user";
 
 export default function FollowingRoute({ data }: { data: UserProfile }) {
     const { data: userFollowingsData, isLoading } = useUserFollowings(
-        data.username,
+        data.id,
     );
 
     return (

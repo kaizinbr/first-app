@@ -25,7 +25,7 @@ import { TrashBinMinimalisticIcon } from "@solar-icons/react-native/bold/trash-b
 import { UserIcon } from "@solar-icons/react-native/bold/user";
 import { VinylRecordIcon } from "@solar-icons/react-native/bold/vinyl-record";
 import { MenuDotsVerticalIcon } from "@solar-icons/react-native/bold/menu-dots-vertical";
-import { TurntableMinimalisticIcon } from '@solar-icons/react-native/bold/turntable-minimalistic'
+import { TurntableMinimalisticIcon } from "@solar-icons/react-native/bold/turntable-minimalistic";
 
 import {
     BottomSheetBackdrop,
@@ -65,7 +65,7 @@ function FeedCard({
     const insets = useSafeAreaInsets();
 
     const width = Dimensions.get("window").width - 32;
-    const [cardWidth, setCardWidth] = useState(width / 3 - 6); 
+    const [cardWidth, setCardWidth] = useState(width / 3 - 6);
     const [content, setContent] = useState<{
         jsonContent: any;
         html: string;
@@ -148,8 +148,8 @@ function FeedCard({
                         styles.main,
                         pressed && styles.mainPressed,
                         {
-                            display: deleted ? "none" : "flex"
-                        }
+                            display: deleted ? "none" : "flex",
+                        },
                     ]}
                     onLongPress={openSheet}
                 >
@@ -168,10 +168,9 @@ function FeedCard({
                                     <Pressable
                                         onPress={() =>
                                             router.push({
-                                                pathname: "/user/[username]",
+                                                pathname: "/user/[id]",
                                                 params: {
-                                                    username:
-                                                        review.Profile.username,
+                                                    id: review.Profile.id,
                                                 },
                                             })
                                         }
@@ -250,9 +249,9 @@ function FeedCard({
                                                 } else {
                                                     router.push({
                                                         pathname:
-                                                            "/(app)/(tabs)/(drafts)/user/[username]",
+                                                            "/(app)/(tabs)/(drafts)/user/[id]",
                                                         params: {
-                                                            username:
+                                                            id:
                                                                 url.replace(
                                                                     "@",
                                                                     "",
@@ -309,7 +308,7 @@ function FeedCard({
                                 <View style={styles.buttonSection}>
                                     <LikeButton
                                         ratingId={review.id}
-                                        initialCount={review.likesCount} 
+                                        initialCount={review.likesCount}
                                         data={review}
                                         size="md"
                                     />
@@ -389,7 +388,7 @@ function FeedCard({
                 enablePanDownToClose
                 topInset={insets.top}
                 containerStyle={{ zIndex: 1000 }}
-                backgroundStyle={{ backgroundColor: "#161718" }}
+                backgroundStyle={{ backgroundColor: "#161718", borderRadius: 32 }}
                 handleIndicatorStyle={{ backgroundColor: "#555" }}
                 backdropComponent={(props) => (
                     <BottomSheetBackdrop
@@ -441,9 +440,10 @@ function FeedCard({
                                     ]}
                                     onPress={() => {
                                         router.push({
-                                            pathname: from === "profile"
-                                                ? "/(app)/(tabs)/(profile)/review/[id]"
-                                                : "/(app)/(tabs)/(ahome)/review/[id]",
+                                            pathname:
+                                                from === "profile"
+                                                    ? "/(app)/(tabs)/(profile)/review/[id]"
+                                                    : "/(app)/(tabs)/(ahome)/review/[id]",
                                             params: { id: review.album_id },
                                         });
                                         dismiss();
@@ -488,9 +488,10 @@ function FeedCard({
                             ]}
                             onPress={() => {
                                 router.push({
-                                    pathname: from === "profile"
-                                        ? "/(app)/(tabs)/(profile)/album/[id]"
-                                        : "/(app)/(tabs)/(ahome)/album/[id]",
+                                    pathname:
+                                        from === "profile"
+                                            ? "/(app)/(tabs)/(profile)/album/[id]"
+                                            : "/(app)/(tabs)/(ahome)/album/[id]",
                                     params: { id: review.album_id },
                                 });
                                 dismiss();
@@ -512,9 +513,10 @@ function FeedCard({
                             ]}
                             onPress={() => {
                                 router.push({
-                                    pathname: from === "profile"
-                                        ? "/(app)/(tabs)/(profile)/artist/[id]"
-                                        : "/(app)/(tabs)/(ahome)/artist/[id]",
+                                    pathname:
+                                        from === "profile"
+                                            ? "/(app)/(tabs)/(profile)/artist/[id]"
+                                            : "/(app)/(tabs)/(ahome)/artist/[id]",
                                     params: { id: review.album.artists[0].id },
                                 });
                                 dismiss();
@@ -536,11 +538,12 @@ function FeedCard({
                             ]}
                             onPress={() => {
                                 router.push({
-                                    pathname: from === "profile"
-                                        ? "/(app)/(tabs)/(profile)/user/[username]"
-                                        : "/(app)/(tabs)/(ahome)/user/[username]",
+                                    pathname:
+                                        from === "profile"
+                                            ? "/(app)/(tabs)/(profile)/user/[id]"
+                                            : "/(app)/(tabs)/(ahome)/user/[id]",
                                     params: {
-                                        username: review.Profile.username,
+                                        id: review.Profile.id,
                                     },
                                 });
                                 dismiss();
@@ -602,7 +605,7 @@ function FeedCard({
     );
 }
 
-export default memo(FeedCard)
+export default memo(FeedCard);
 
 const styles = StyleSheet.create({
     main: {

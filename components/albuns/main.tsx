@@ -61,28 +61,11 @@ export default function AlbumScreen({
     const mainColor = selectAlbumColor(palette).hex;
 
     const tabBarHeight = useBottomTabBarHeight();
-    // console.log("Tab bar height:", tabBarHeight);
 
     const onScroll = useAnimatedScrollHandler((event) => {
         scrollY.value = event.contentOffset.y;
     });
 
-    // 1. A MÁGICA DO FUNDO: Rola junto com a tela!
-    const backgroundStyle = useAnimatedStyle(() => {
-        // Se rolar pra baixo (scroll positivo), o fundo sobe na mesma velocidade (-scrollY)
-        // Se puxar a tela pra cima (bounce negativo), ele trava no 0 para não desgrudar do topo.
-        const translateY = scrollY.value > 0 ? -scrollY.value : 0;
-
-        // Dá uma leve esticada no gradiente se o usuário puxar a tela (overscroll)
-        const scale =
-            scrollY.value < 0
-                ? 1 + Math.abs(scrollY.value) / HEADER_MAX_HEIGHT
-                : 1;
-
-        return {
-            transform: [{ translateY }, { scale }],
-        };
-    });
     const scale = useSharedValue(1);
 
     const animatedStyle = useAnimatedStyle(() => ({
@@ -169,6 +152,9 @@ export default function AlbumScreen({
                         }}
                     />
                 }
+                contentContainerStyle={{
+                    paddingBottom: tabBarHeight + 80,
+                }}
             >
                 <AlbumHeader
                     maxHeight={HEADER_MAX_HEIGHT}
@@ -183,7 +169,6 @@ export default function AlbumScreen({
 
                 <MoreFromArtist data={albumData} />
 
-                <View style={{ height: 124 }} />
             </Animated.ScrollView>
         </View>
     );

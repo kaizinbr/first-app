@@ -14,8 +14,7 @@ import {
 import { useColorScheme, View, StyleSheet } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import { registerForPushNotifications } from "@/lib/util/registerForPushNotifications";
-import { BlurTargetProvider } from "@/lib/blur-target-context";
-
+import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import QueryProvider from "@/components/core/query-provider";
 
 WebBrowser.maybeCompleteAuthSession();
@@ -74,6 +73,8 @@ export default function Layout() {
                                         }}
                                     >
                                         <StatusBar style="auto" />
+                                        
+                                        <AnimatedSplashOverlay />
                                         <Stack
                                             screenOptions={{ headerShown: false }}
                                         >

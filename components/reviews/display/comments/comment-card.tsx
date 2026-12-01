@@ -135,9 +135,9 @@ export default function CommentCard({
                                 onLinkPress={({ url }) =>
                                     router.push({
                                         pathname:
-                                            "/(app)/(tabs)/(drafts)/user/[username]",
+                                            "/(app)/(tabs)/(drafts)/user/[id]",
                                         params: {
-                                            username: url.replace("@", ""),
+                                            id: url.replace("@", ""),
                                         },
                                     })
                                 }
@@ -246,23 +246,6 @@ export default function CommentCard({
                                 initialCount={commentData._count.CommentLike} // vem da query pública
                                 size="md"
                             />
-                            {/* <Pressable
-                                onPress={() =>
-                                    router.push(
-                                        `/review/${commentData.id}#comments`,
-                                    )
-                                }
-                                style={{
-                                    flexDirection: "row",
-                                    alignItems: "center",
-                                    gap: 4,
-                                }}
-                            >
-                                <ChatSquare size={20} color="#888" />
-                                <TextDefault style={styles.extraInfo}>
-                                    0
-                                </TextDefault>
-                            </Pressable> */}
 
                             <ShareSmBtn
                                 url={`https://whistle.kaizin.work/r/${commentData.id}`}
@@ -287,8 +270,7 @@ export default function CommentCard({
                 snapPoints={snapPoints}
                 enablePanDownToClose
                 topInset={insets.top}
-                // containerStyle={{ zIndex: 1000 }}
-                backgroundStyle={{ backgroundColor: "#161718" }}
+                backgroundStyle={{ backgroundColor: "#161718", borderRadius: 32 }}
                 handleIndicatorStyle={{ backgroundColor: "#555" }}
                 backdropComponent={(props) => (
                     <BottomSheetBackdrop
@@ -321,36 +303,8 @@ export default function CommentCard({
                                         Excluir
                                     </TextDefault>
                                 </Pressable>
-                                {/* <Pressable
-                                    style={({ pressed }) => [
-                                        styles.optBtn,
-                                        {
-                                            backgroundColor: pressed
-                                                ? "rgba(255, 255, 255, 0.05)"
-                                                : "transparent",
-                                        },
-                                    ]}
-                                    onPress={() => {
-                                        router.push({
-                                            pathname:
-                                                "/(app)/create/review/tracks/[id]",
-                                            params: { id: commentData.album_id },
-                                        });
-                                        dismiss();
-                                    }}
-                                >
-                                    <Pen size={24} color="#eee" />
-                                    <TextDefault style={styles.optText}>
-                                        Editar
-                                    </TextDefault>
-                                </Pressable> */}
                             </>
                         )}
-                        {/* <ShareLargeBtn
-                            type="review"
-                            url={`https://whistle.kaizin.work/r/${commentData.shorten}`}
-                            dismiss={dismiss}
-                        /> */}
                         <Pressable
                             style={({ pressed }) => [
                                 styles.optBtn,
@@ -367,28 +321,6 @@ export default function CommentCard({
                                 Denunciar
                             </TextDefault>
                         </Pressable>
-                        {/* <Pressable
-                            style={({ pressed }) => [
-                                styles.optBtn,
-                                {
-                                    backgroundColor: pressed
-                                        ? "rgba(255, 255, 255, 0.05)"
-                                        : "transparent",
-                                },
-                            ]}
-                            onPress={() => {
-                                router.push({
-                                    pathname: "/(app)/(tabs)/(ahome)/album/[id]",
-                                    params: { id: commentData.album_id },
-                                });
-                                dismiss();
-                            }}
-                        >
-                            <Vinyl size={24} color="#eee" />
-                            <TextDefault style={styles.optText}>
-                                Ver álbum
-                            </TextDefault>
-                        </Pressable> */}
                         <Pressable
                             style={({ pressed }) => [
                                 styles.optBtn,
@@ -401,9 +333,9 @@ export default function CommentCard({
                             onPress={() => {
                                 router.push({
                                     pathname:
-                                        "/(app)/(tabs)/(ahome)/user/[username]",
+                                        "/(app)/(tabs)/(ahome)/user/[id]",
                                     params: {
-                                        username: commentData.Profile.username,
+                                        id: commentData.Profile.username,
                                     },
                                 });
                                 dismiss();

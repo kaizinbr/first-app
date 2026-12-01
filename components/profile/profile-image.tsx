@@ -1,41 +1,36 @@
 import TextDefault from "@/components/core/text-core";
-import api from "@/lib/api";
 import { Palette, UserProfile } from "@/lib/types";
-import { selectBackgroundColor } from "@/lib/util/selectRightColor";
-import { getPalette } from "expo-color-thief-native";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import Animated, {
-    Extrapolation,
-    interpolate,
-    useAnimatedStyle,
-} from "react-native-reanimated";
-import type { ColorThiefColorData } from "expo-color-thief-native";
-
-import PlayingOnLastFM from "@/components/profile/last-fm-card";
-import ProfileHeaderBG from "@/components/profile/profile-header-bg";
-import { VerifiedCheckIcon } from "@solar-icons/react-native/bold/verified-check";
-import { Pressable, StyleSheet, Modal, View } from "react-native";
+import { Pressable, StyleSheet, Modal, View, Dimensions } from "react-native";
+import { SquircleView } from "expo-squircle-view";
 
 export default function ProfileImage({ data }: { data: UserProfile }) {
     const [showModal, setShowModal] = useState(false);
+    const width = Dimensions.get("window").width;
+    const imageSize = width * 0.35; // 35% da largura da tela
 
     return (
         <>
             <View style={styles.wrapper}>
                 <Pressable onPress={() => setShowModal(true)}>
-                    <Image
-                        source={{ uri: data.avatar_url }}
-                        style={[
-                            styles.avatar,
-                            {
-                                width: 112,
-                                height: 112,
-                                borderRadius: 112 * 0.306,
-                            },
-                        ]}
-                    />
+                    <SquircleView
+                        style={{
+                            width: imageSize,
+                            height: imageSize,
+                            overflow: "hidden",
+                            borderRadius: imageSize * 0.36,
+                            backgroundColor: "#bbb",
+                        }}
+                        cornerSmoothing={100}
+                        preserveSmoothing={true}
+
+                    >
+                        <Image
+                            source={{ uri: data.avatar_url }}
+                            style={[styles.avatar]}
+                        />
+                    </SquircleView>
                 </Pressable>
                 {data.pronouns && (
                     <View
@@ -51,7 +46,6 @@ export default function ProfileImage({ data }: { data: UserProfile }) {
                 )}
             </View>
 
-            
             <Modal
                 visible={showModal}
                 animationType="fade"
@@ -63,7 +57,7 @@ export default function ProfileImage({ data }: { data: UserProfile }) {
                     onPress={() => setShowModal(false)}
                 >
                     <Image
-                        source={{ uri: data.avatar_url}}
+                        source={{ uri: data.avatar_url }}
                         style={styles.modalImage}
                     />
                 </Pressable>
@@ -79,13 +73,13 @@ const styles = StyleSheet.create({
         position: "relative",
         flexDirection: "column",
         marginBottom: 28,
+        width: "100%",
     },
     pronouns: {
         color: "#929292",
         fontSize: 12,
-        marginTop: 4,
         position: "absolute",
-        bottom: -20,
+        bottom: "-15%",
         zIndex: 10,
         backgroundColor: "#8065ef",
         paddingHorizontal: 8,
@@ -99,6 +93,9 @@ const styles = StyleSheet.create({
     },
     avatar: {
         backgroundColor: "#bbb",
+        height: "100%",
+        width: "100%",
+        aspectRatio: 1,
     },
     modalBackground: {
         flex: 1,

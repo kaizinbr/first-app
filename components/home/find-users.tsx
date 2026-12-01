@@ -22,8 +22,8 @@ function UserCard({ data }: { data: any }) {
             ]}
             onPress={() => {
                 router.push({
-                    pathname: "/(app)/(tabs)/(ahome)/user/[username]",
-                    params: { username: data.username },
+                    pathname: "/(app)/(tabs)/(ahome)/user/[id]",
+                    params: { id: data.id },
                 });
             }}
         >

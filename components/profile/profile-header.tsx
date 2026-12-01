@@ -15,11 +15,18 @@ import type { ColorThiefColorData } from "expo-color-thief-native";
 
 import PlayingOnLastFM from "@/components/profile/last-fm-card";
 import ProfileHeaderBG from "@/components/profile/profile-header-bg";
-import { VerifiedCheckIcon } from '@solar-icons/react-native/bold/verified-check'
+import { VerifiedCheckIcon } from "@solar-icons/react-native/bold/verified-check";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import ProfileImage from "@/components/profile/profile-image";
 
-import { useUser, useUserWishlist, useUserFollowers, useUserFollowings } from "@/lib/queries/user";
+import {
+    useUser,
+    useUserWishlist,
+    useUserFollowers,
+    useUserFollowings,
+    useUserReviewcount,
+    useUserFollowCheck,
+} from "@/lib/queries/user";
 
 import { authClient } from "@/lib/auth-client";
 
@@ -34,7 +41,6 @@ export default function ProfileHeader({
     style?: any;
     palette?: ColorThiefColorData[];
 }) {
-    
     const { data: session } = authClient.useSession();
     const router = useRouter();
     const [folowersCount, setFollowersCount] = useState(0);
@@ -42,55 +48,19 @@ export default function ProfileHeader({
     const [reviewsCount, setReviewsCount] = useState(0);
     const [isFollowing, setIsFollowing] = useState(false);
 
-    useEffect(() => {
-        const fetchFollowersCount = async () => {
-            try {
-                const response = await api(`/users/${data.username}/followers`);
-                setFollowersCount(response.data.followers.length);
-            } catch (error) {
-                console.error("Error fetching followers count:", error);
-            }
-        };
-        const fetchFollowingCount = async () => {
-            try {
-                const response = await api(
-                    `/users/${data.username}/followings`,
-                );
-                setFollowingCount(response.data.followings.length);
-            } catch (error) {
-                console.error("Error fetching following count:", error);
-            }
-        };
-        const fetchReviewsCount = async () => {
-            try {
-                const response = await api(`/users/${data.username}/reviews`);
-                setReviewsCount(response.data.totalReviews);
-            } catch (error) {
-                console.error("Error fetching reviews count:", error);
-            }
-        };
-
-        const checkIfFollowing = async () => {
-            try {
-                const response = await api.get(
-                    `/users/${data.username}/follow-check`,
-                );
-                setIsFollowing(response.data.isFollowing);
-                console.log(response.data);
-            } catch (error) {
-                console.error("Error checking following status:", error);
-            }
-        };
-        if (!itsUser && session?.user) {
-            checkIfFollowing();
-        }
-        fetchFollowersCount();
-        fetchFollowingCount();
-        fetchReviewsCount();
-    }, [data.username, data]);
-
-    const { refetch: refetchFollowers } = useUserFollowers(data.username);
-    const { refetch: refetchFollowings } = useUserFollowings(data.username);
+    const { data: followersData, refetch: refetchFollowers } = useUserFollowers(
+        data.id,
+    );
+    const { data: followingsData, refetch: refetchFollowings } =
+        useUserFollowings(data.id);
+    const { data: reviewCountData, refetch: refetchReviews } =
+        useUserReviewcount(data.id);
+    const { data: followCheckData, refetch: refetchFollowCheck } =
+        useUserFollowCheck(data.id);
+    // console.log("Follow Check Data:", followCheckData);
+    // console.log("Followers Data:", followersData);
+    // console.log("Followings Data:", followingsData);
+    // console.log("Reviews Count Data:", reviewCountData);
 
     function handleFollowToggle() {
         // Lógica para seguir ou deixar de seguir o usuário
@@ -138,13 +108,15 @@ export default function ProfileHeader({
                 <Text style={styles.username}>@{data.username}</Text>
                 <View style={{ flexDirection: "row", gap: 16, marginTop: 12 }}>
                     <TextDefault style={styles.textDefault}>
-                        {reviewsCount} review{reviewsCount !== 1 && "s"}
+                        {reviewCountData.totalReviews} review
+                        {reviewCountData.totalReviews !== 1 && "s"}
                     </TextDefault>
                     <TextDefault style={styles.textDefault}>
-                        {followingCount} seguindo
+                        {followingsData.followings.length || 0} seguindo
                     </TextDefault>
                     <TextDefault style={styles.textDefault}>
-                        {folowersCount} seguidor{folowersCount !== 1 && "es"}
+                        {followersData.followers.length || 0} seguidor
+                        {followersData.followers.length !== 1 && "es"}
                     </TextDefault>
                 </View>
                 {itsUser ? (
@@ -166,7 +138,7 @@ export default function ProfileHeader({
                         style={[
                             styles.followBtn,
                             {
-                                backgroundColor: isFollowing
+                                backgroundColor: followCheckData.isFollowing
                                     ? "transparent"
                                     : "#8065ef",
                             },
@@ -176,7 +148,9 @@ export default function ProfileHeader({
                         <TextDefault
                             style={{ color: "#eee", fontWeight: "bold" }}
                         >
-                            {isFollowing ? "Seguindo" : "Seguir"}
+                            {followCheckData.isFollowing
+                                ? "Seguindo"
+                                : "Seguir"}
                         </TextDefault>
                     </Pressable>
                 )}

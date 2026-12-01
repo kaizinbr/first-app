@@ -3,7 +3,7 @@ import { Pressable, StyleSheet } from "react-native";
 
 import api from "@/lib/api";
 import { StarIcon } from "@solar-icons/react-native/bold/star";
-import { StarIcon as Star } from "@solar-icons/react-native/outline/star";
+import { StarIcon as Star } from "@solar-icons/react-native/linear/star";
 import { Artist } from "@/lib/types";
 
 export default function FavoriteArtistBtn({
@@ -63,7 +63,7 @@ export default function FavoriteArtistBtn({
             // style={}
         >
             {isFavorite ? (
-                <StarIcon color="#FFD700" size={size} strokeWidth={strokeWidth} />
+                <StarIcon color="#FFD700" size={size} strokeWidth={3} />
             ) : (
                 <Star size={size} color="#eee" strokeWidth={3} />
             )}

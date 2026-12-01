@@ -27,54 +27,54 @@ function rangeStaleTime(range: LastfmRange) {
  * verdadeiro) enquanto o período novo carrega, em vez de piscar vazio a cada chip.
  */
 export function useLastfmTop(
-    username: string,
+    id: string,
     type: LastfmTopType,
     range: LastfmRange,
 ) {
     return useQuery({
-        queryKey: ["lastfm", username, "top", type, range],
+        queryKey: ["lastfm", id, "top", type, range],
         queryFn: async () => {
             const { data } = await api.get<LastfmTopResponse>(
-                `/lastfm/${username}/top`,
+                `/lastfm/${id}/top`,
                 { params: { type, ...rangeParams(range) } },
             );
             return data;
         },
         staleTime: rangeStaleTime(range),
         placeholderData: keepPreviousData,
-        enabled: !!username,
+        enabled: !!id,
     });
 }
 
-export function useLastfmGenres(username: string, range: LastfmRange) {
+export function useLastfmGenres(id: string, range: LastfmRange) {
     return useQuery({
-        queryKey: ["lastfm", username, "genres", range],
+        queryKey: ["lastfm", id, "genres", range],
         queryFn: async () => {
             const { data } = await api.get<{ genres: LastfmGenre[] }>(
-                `/lastfm/${username}/genres`,
+                `/lastfm/${id}/genres`,
                 { params: rangeParams(range) },
             );
             return data.genres;
         },
         staleTime: rangeStaleTime(range),
         placeholderData: keepPreviousData,
-        enabled: !!username,
+        enabled: !!id,
     });
 }
 
-export function useLastfmSummary(username: string, range: LastfmRange) {
+export function useLastfmSummary(id: string, range: LastfmRange) {
     return useQuery({
-        queryKey: ["lastfm", username, "summary", range],
+        queryKey: ["lastfm", id, "summary", range],
         queryFn: async () => {
             const { data } = await api.get<{ scrobbles: number }>(
-                `/lastfm/${username}/summary`,
+                `/lastfm/${id}/summary`,
                 { params: rangeParams(range) },
             );
             return data.scrobbles;
         },
         staleTime: rangeStaleTime(range),
         placeholderData: keepPreviousData,
-        enabled: !!username,
+        enabled: !!id,
     });
 }
 

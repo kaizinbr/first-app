@@ -153,7 +153,7 @@ export default function Drafts() {
                 snapPoints={snapPoints}
                 enablePanDownToClose
                 topInset={insets.top}
-                backgroundStyle={{ backgroundColor: "#161718" }}
+                backgroundStyle={{ backgroundColor: "#161718", borderRadius: 32 }}
                 handleIndicatorStyle={{ backgroundColor: "#555" }}
                 backdropComponent={(props) => (
                     <BottomSheetBackdrop

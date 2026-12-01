@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/api";
 
-export function useUser(username: string) {
+export function useUser(id: string) {
     return useQuery({
-        queryKey: ["user", username],
+        queryKey: ["user", id],
         queryFn: async ({ signal }) => {
-            const { data } = await api.get(`/users/${username}`, {
+            const { data } = await api.get(`/users/${id}`, {
                 signal,
             });
 
@@ -18,11 +18,11 @@ export function useUser(username: string) {
     });
 }
 
-export function useUserWishlist(username: string) {
+export function useUserWishlist(id: string) {
     return useQuery({
-        queryKey: ["user", username, "wishlist"],
+        queryKey: ["user", id, "wishlist"],
         queryFn: async ({ signal }) => {
-            const { data } = await api.get(`/users/${username}/wishlist`, {
+            const { data } = await api.get(`/users/${id}/wishlist`, {
                 signal,
             });
 
@@ -34,11 +34,11 @@ export function useUserWishlist(username: string) {
     });
 }
 
-export function useUserFollowings(username: string) {
+export function useUserFollowings(id: string) {
     return useQuery({
-        queryKey: ["user", username, "followings"],
+        queryKey: ["user", id, "followings"],
         queryFn: async ({ signal }) => {
-            const { data } = await api.get(`/users/${username}/followings`, {
+            const { data } = await api.get(`/users/${id}/followings`, {
                 signal,
             });
             const userFollowings = data;
@@ -48,16 +48,44 @@ export function useUserFollowings(username: string) {
     });
 }
 
-export function useUserFollowers(username: string) {
+export function useUserFollowers(id: string) {
     return useQuery({
-        queryKey: ["user", username, "followers"],  
+        queryKey: ["user", id, "followers"],  
         queryFn: async ({ signal }) => {
-            const { data } = await api.get(`/users/${username}/followers`, {
+            const { data } = await api.get(`/users/${id}/followers`, {
                 signal,
             });
             const userFollowers = data;
             if (!userFollowers) return null;
             return userFollowers;
+        }
+    });
+}
+
+export function useUserReviewcount(id: string) {
+    return useQuery({
+        queryKey: ["user", id, "reviews"],  
+        queryFn: async ({ signal }) => {
+            const { data } = await api.get(`/users/${id}/reviews`, {
+                signal,
+            });
+            const userReviewcount = data;
+            if (!userReviewcount) return null;
+            return userReviewcount;
+        }
+    });
+}
+
+export function useUserFollowCheck(id: string) {
+    return useQuery({
+        queryKey: ["user", id, "follow-check"],  
+        queryFn: async ({ signal }) => {
+            const { data } = await api.get(`/users/${id}/follow-check`, {
+                signal,
+            });
+            const useFollowcheck = data;
+            if (!useFollowcheck) return null;
+            return useFollowcheck;
         }
     });
 }

@@ -21,16 +21,16 @@ import GenreList from "@/components/profile/lastfm/genre-list";
 import PlayingOnLastFM from "@/components/profile/last-fm-card";
 
 export default function LastFmRoute({ data }: { data: UserProfile }) {
-    const { data: lastfmData } = useLastfm(data.username);
+    const { data: lastfmData } = useLastfm(data.id);
 
     const [range, setRange] = useState<LastfmRange>({ period: "1month" });
     const [custom, setCustom] = useState(false);
 
-    const artists = useLastfmTop(data.username, "artists", range);
-    const albums = useLastfmTop(data.username, "albums", range);
-    const tracks = useLastfmTop(data.username, "tracks", range);
-    const genres = useLastfmGenres(data.username, range);
-    const summary = useLastfmSummary(data.username, range);
+    const artists = useLastfmTop(data.id, "artists", range);
+    const albums = useLastfmTop(data.id, "albums", range);
+    const tracks = useLastfmTop(data.id, "tracks", range);
+    const genres = useLastfmGenres(data.id, range);
+    const summary = useLastfmSummary(data.id, range);
 
     return (
         <Tabs.ScrollView

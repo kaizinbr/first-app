@@ -55,9 +55,10 @@ function ItemRenderer({ type, item }: { type: string; item: any }) {
             const review = item as ReviewWithAlbum;
             return (
                 <FeedCard
-                        review={review}
-                        onRefresh={() => {}}
-                    />
+                    review={review}
+                    onRefresh={() => {}}
+                    refreshing={false}
+                />
             );
         default:
             return null;
@@ -99,7 +100,7 @@ export default function SearchTabs({ results, setType, type, loading }: Props) {
                 data={tab.data as any}
                 keyExtractor={(item: any) => item.id}
                 showsVerticalScrollIndicator={false}
-                style={{ width: "100%", paddingHorizontal: 0, height: "100%",  }}
+                style={{ width: "100%", paddingHorizontal: 0, height: "100%" }}
                 ItemSeparatorComponent={() => (
                     <View
                         style={{
@@ -117,7 +118,7 @@ export default function SearchTabs({ results, setType, type, loading }: Props) {
                         <View style={{ padding: 20 }}>
                             <ActivityIndicator size="large" color="#8065ef" />
                         </View>
-                    ) : null
+                    ) : undefined
                 }
             />
         );
@@ -183,7 +184,7 @@ export default function SearchTabs({ results, setType, type, loading }: Props) {
 const styles = StyleSheet.create({
     main: {
         flex: 1,
-        
+
         paddingVertical: 16,
         alignItems: "center",
         justifyContent: "flex-start",

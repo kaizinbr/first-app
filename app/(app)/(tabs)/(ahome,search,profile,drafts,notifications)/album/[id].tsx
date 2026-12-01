@@ -18,8 +18,6 @@ export default function AlbumPage() {
 
     const [userData, setUserData] = useState<any>(null);
 
-    const [colors, setColors] = useState<Palette | any>(null);
-
     const { data: albumData, isPending, isError } = useAlbum(id as string);
     const { data: palette } = usePalette(albumData?.images[0].url, { quality: 10 });
 
