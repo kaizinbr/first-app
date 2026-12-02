@@ -15,6 +15,7 @@ import Animated, {
     useSharedValue,
     withTiming,
 } from "react-native-reanimated";
+import { SquircleView } from "expo-squircle-view";
 
 export default function PlayingOnLastFM({
     data,
@@ -29,9 +30,7 @@ export default function PlayingOnLastFM({
     const { data: playing, isError } = useQuery({
         queryKey: ["lastfm-playing", data.username],
         queryFn: async () => {
-            const response = await api(
-                `/users/${data.id}/lastfm/playing`,
-            );
+            const response = await api(`/users/${data.id}/lastfm/playing`);
             return response.data.recenttracks.track[0] ?? null;
         },
         enabled: !!data.lastfm_username && isFocused,
@@ -72,71 +71,89 @@ export default function PlayingOnLastFM({
     if (!data.lastfm_username || !track) return null;
 
     return (
-        <Animated.View
+        <SquircleView
+            cornerSmoothing={100}
+            preserveSmoothing={true}
             style={[
-                cardAnimatedStyle,
                 {
-                    marginTop: expanded ? 0 : 12,
-                    borderRadius: expanded ? 18 : 12,
+                        marginTop: expanded ? 0 : 12,
+                    overflow: "hidden",
+                    borderRadius: 18,
                 },
             ]}
         >
-            <Pressable
-                style={{
-                    padding: expanded ? 16 : 12,
-                    gap: 8,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    maxWidth: expanded ? "100%" : 300,
-                }}
-                onPress={() =>
-                    router.push(
-                        `/(app)/(tabs)/(search)?album=${track.album["#text"]}&artist=${track.artist["#text"]}`,
-                    )
-                }
+            <Animated.View
+                style={[
+                    cardAnimatedStyle,
+                    {
+                        width: "100%",
+                        maxWidth: expanded ? "100%" : 300,
+                        height: expanded ? 80 : 60,
+                    },
+                ]}
             >
-                <Animated.Image
-                    key={track.name}
-                    entering={FadeIn.duration(400)}
-                    source={{
-                        uri: imageUrl || "https://via.placeholder.com/150",
+                <Pressable
+                    style={{
+                        padding: expanded ? 16 : 12,
+                        gap: 8,
+                        flexDirection: "row",
+                        alignItems: "center",
+                        maxWidth: "100%",
                     }}
-                    style={[
-                        styles.albumArt,
-                        {
-                            width: expanded ? 48 : 36,
-                            height: expanded ? 48 : 36,
-                        },
-                    ]}
-                    resizeMode="cover"
-                />
-                <View style={{ justifyContent: "center", maxWidth: 232 }}>
-                    <TextDefault style={styles.text}>Ouvindo agora</TextDefault>
-                    <TextDefault
+                    onPress={() =>
+                        router.push(
+                            `/(app)/(tabs)/(search)?album=${track.album["#text"]}&artist=${track.artist["#text"]}`,
+                        )
+                    }
+                >
+                    <Animated.Image
+                        key={track.name}
+                        entering={FadeIn.duration(400)}
+                        source={{
+                            uri: imageUrl || "https://via.placeholder.com/150",
+                        }}
                         style={[
-                            styles.trackName,
-                            { fontSize: expanded ? 16 : 14, fontWeight: "700" },
+                            styles.albumArt,
+                            {
+                                width: expanded ? 48 : 36,
+                                height: expanded ? 48 : 36,
+                            },
                         ]}
-                        numberOfLines={1}
-                        ellipsizeMode="tail"
-                    >
-                        {track.name}
-                    </TextDefault>
-                    {expanded && (
+                        resizeMode="cover"
+                    />
+                    <View style={{ justifyContent: "center", maxWidth: 232 }}>
+                        <TextDefault style={styles.text}>
+                            Ouvindo agora
+                        </TextDefault>
                         <TextDefault
                             style={[
                                 styles.trackName,
-                                { fontSize: 14, fontWeight: "400" },
+                                {
+                                    fontSize: expanded ? 16 : 14,
+                                    fontWeight: "700",
+                                },
                             ]}
                             numberOfLines={1}
                             ellipsizeMode="tail"
                         >
-                            {track.artist["#text"]}
+                            {track.name}
                         </TextDefault>
-                    )}
-                </View>
-            </Pressable>
-        </Animated.View>
+                        {expanded && (
+                            <TextDefault
+                                style={[
+                                    styles.trackName,
+                                    { fontSize: 14, fontWeight: "400" },
+                                ]}
+                                numberOfLines={1}
+                                ellipsizeMode="tail"
+                            >
+                                {track.artist["#text"]}
+                            </TextDefault>
+                        )}
+                    </View>
+                </Pressable>
+            </Animated.View>
+        </SquircleView>
     );
 }
 

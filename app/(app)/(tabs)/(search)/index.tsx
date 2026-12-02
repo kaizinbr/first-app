@@ -60,8 +60,10 @@ export default function Index() {
                             ListEmptyComponent={
                                 <SearchListEmpty loading={loading} />
                             }
-                            ItemSeparatorComponent={SearchListSeparator}
-                            ListFooterComponent={<View style={{ height: 80 }} />}
+
+                            ListFooterComponent={
+                                <View style={{ height: 80 }} />
+                            }
                             showsVerticalScrollIndicator={false}
                         />
                     </Tabs.Tab>
@@ -75,8 +77,10 @@ export default function Index() {
                             ListEmptyComponent={
                                 <SearchListEmpty loading={loading} />
                             }
-                            ItemSeparatorComponent={SearchListSeparator}
-                            ListFooterComponent={<View style={{ height: 80 }} />}
+
+                            ListFooterComponent={
+                                <View style={{ height: 80 }} />
+                            }
                             showsVerticalScrollIndicator={false}
                         />
                     </Tabs.Tab>
@@ -90,8 +94,10 @@ export default function Index() {
                             ListEmptyComponent={
                                 <SearchListEmpty loading={loading} />
                             }
-                            ItemSeparatorComponent={SearchListSeparator}
-                            ListFooterComponent={<View style={{ height: 80 }} />}
+
+                            ListFooterComponent={
+                                <View style={{ height: 80 }} />
+                            }
                             showsVerticalScrollIndicator={false}
                         />
                     </Tabs.Tab>
@@ -105,8 +111,10 @@ export default function Index() {
                             ListEmptyComponent={
                                 <SearchListEmpty loading={loading} />
                             }
-                            ItemSeparatorComponent={SearchListSeparator}
-                            ListFooterComponent={<View style={{ height: 80 }} />}
+
+                            ListFooterComponent={
+                                <View style={{ height: 80 }} />
+                            }
                             showsVerticalScrollIndicator={false}
                         />
                     </Tabs.Tab>
@@ -126,7 +134,9 @@ export default function Index() {
                                 <SearchListEmpty loading={loading} />
                             }
                             ItemSeparatorComponent={SearchListSeparator}
-                            ListFooterComponent={<View style={{ height: 80 }} />}
+                            ListFooterComponent={
+                                <View style={{ height: 80 }} />
+                            }
                             showsVerticalScrollIndicator={false}
                         />
                     </Tabs.Tab>

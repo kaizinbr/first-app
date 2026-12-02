@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import OTPInput from "@/components/auth/otp-input";
 
+import { SquircleView } from "expo-squircle-view";
 import { Link, useRouter } from "expo-router";
 
 interface OTPInputProps {
@@ -77,7 +78,7 @@ export default function VerifyToken({
     };
 
     return (
-        <View style={styles.container}>
+        <SquircleView cornerSmoothing={100} preserveSmoothing={true} style={styles.container}>
                 <TextDefault>
                     Enviamos um código de 6 dígitos para o seu e-mail
                 </TextDefault>
@@ -92,7 +93,7 @@ export default function VerifyToken({
                     Voltar para o início
                 </TextDefault>
             </Pressable>
-        </View>
+        </SquircleView>
     );
 }
 
@@ -111,7 +112,7 @@ const styles = StyleSheet.create({
         width: "100%",   
         backgroundColor: "#212223",
         padding: 16,
-        borderRadius: 12,
+        borderRadius: 18,
         overflow: "hidden",
     },
     title: {

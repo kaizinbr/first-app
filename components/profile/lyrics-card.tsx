@@ -1,6 +1,8 @@
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Image } from "react-native";
-
+import { SquircleView } from "expo-squircle-view";
+import { LinearGradient } from "expo-linear-gradient";
+import { darkenColor } from "@/lib/util/workWithColors";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 interface SavedLyrics {
@@ -25,9 +27,18 @@ export default function LyricsCard({
     );
 
     return (
-        <View style={[styles.card, { backgroundColor: saved.color }]}>
-            {/* Header com info da música */}
-            {setLyrics && (
+        <SquircleView
+            cornerSmoothing={100}
+            preserveSmoothing={true}
+            style={[styles.card]}
+        >
+            <LinearGradient
+                colors={[darkenColor(saved.color, 0.6, true), saved.color]}
+                start={{ x: 1, y: 0 }}
+                end={{ x: 0, y: 1 }}
+                style={styles.gradient}
+            >
+                {setLyrics && (
                 <Pressable
                     style={styles.closeBtn}
                     onPress={() => setLyrics(null)}
@@ -50,7 +61,6 @@ export default function LyricsCard({
                 </View>
             </View>
 
-            {/* Linhas selecionadas */}
             <View style={styles.linesWrapper}>
                 {selectedLines.map((words, index) => (
                     <View key={index}>
@@ -58,7 +68,8 @@ export default function LyricsCard({
                     </View>
                 ))}
             </View>
-        </View>
+            </LinearGradient>
+        </SquircleView>
     );
 }
 
@@ -66,8 +77,6 @@ const styles = StyleSheet.create({
     card: {
         // backgroundColor: "#1e1e1e",
         borderRadius: 18,
-        padding: 16,
-        gap: 12,
     },
     header: {
         flexDirection: "row",
@@ -77,7 +86,7 @@ const styles = StyleSheet.create({
     albumArt: {
         width: 36,
         height: 36,
-        borderRadius: 4,
+        borderRadius: 6,
     },
     trackName: {
         color: "#eee",
@@ -106,5 +115,10 @@ const styles = StyleSheet.create({
         right: 8,
         zIndex: 10,
         padding: 4,
+    },
+    gradient: {
+        borderRadius: 18,
+        padding: 16,
+        gap: 12,
     },
 });

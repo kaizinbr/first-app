@@ -6,6 +6,9 @@ import { useRouter } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SquircleView } from "expo-squircle-view";
+import StatusBar from "@/components/core/status-bar";
+import BackBtn from "@/components/core/back-btn";
 
 export default function IndexSettings() {
     const router = useRouter();
@@ -19,32 +22,14 @@ export default function IndexSettings() {
 
     return (
         <>
-            <Animated.View
-                style={[
-                    styles.statusBarBg,
-                    {
-                        height: insets.top + 24,
-                    },
-                ]}
-                pointerEvents="none"
-            >
-                <LinearGradient
-                    colors={["#161718", "transparent"]}
-                    style={StyleSheet.absoluteFill}
-                />
-            </Animated.View>
-            <Pressable
-                onPress={() => router.back()}
-                style={[styles.backButton, { top: insets.top + 4 }]}
-            >
-                <AltArrowLeftIcon size={32} color="#eee" />
-            </Pressable>
+            <StatusBar />
+            <BackBtn />
             <ScrollView
                 style={[styles.container, { paddingTop: FIXED_BAR_HEIGHT }]}
 
                 showsVerticalScrollIndicator={false}
             >
-                <View style={[styles.section, { padding: 16 }]}>
+                <SquircleView cornerSmoothing={100} preserveSmoothing={true} style={[styles.section, { padding: 16 }]}>
                     <TextDefault style={[styles.textDefault, styles.title]}>
                         Sobre
                     </TextDefault>
@@ -99,7 +84,7 @@ export default function IndexSettings() {
                         bibliotecas, mas as principais são Next.Js, Tailwind
                         CSS, TypeScript e Supabase.
                     </TextDefault>
-                </View>
+                </SquircleView>
             </ScrollView>
         </>
     );
@@ -155,7 +140,7 @@ const styles = StyleSheet.create({
     section: {
         backgroundColor: "#212223",
         padding: 16,
-        borderRadius: 12,
+        borderRadius: 18,
         overflow: "hidden",
     },
     backButton: {

@@ -5,46 +5,26 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
+import { useCurrentUser, useCurrentUserAccount, useCurrentUserExtra } from "@/lib/queries/current-user-profile";
+
+
 export default function IndexSettings() {
-    const router = useRouter();
-    const [loading, setLoading] = useState(true);
-    const [profileData, setProfileData] = useState<UserProfile | null>(null);
-    const [userData, setUserData] = useState<any>(null);
-    const [accountData, setAccountData] = useState<any>(null);
-    const [colors, setColors] = useState<Palette | any>(null);
-    const [dominantColor, setDominantColor] = useState<string | null>(null);
 
-    useEffect(() => {
-        const fetchProfileData = async () => {
-            try {
-                const response = await api.get("/me");
-                setProfileData(response.data);
-
-                const userResponse = await api.get("/me/user");
-                setUserData(userResponse);
-                const accountResponse = await api.get("/me/account");
-                setAccountData(accountResponse);
-
-                setLoading(false);
-            } catch (error) {
-                console.error("Error fetching profile data:", error);
-                setLoading(false);
-            }
-        };
-        fetchProfileData();
-    }, []);
+    const { data, isLoading } = useCurrentUser();
+    const { data: accountData, isLoading: isAccountLoading } = useCurrentUserAccount();
+    const { data: extraData, isLoading: isExtraLoading } = useCurrentUserExtra();
 
     return (
         <View style={styles.container}>
-            {loading ? (
+            {isLoading || isAccountLoading || isExtraLoading ? (
                 <View style={styles.overlay}>
                     <ActivityIndicator size="large" color="#8065ef" />
                 </View>
             ) : null}
-            {profileData && userData && accountData && (
+            {data && extraData && accountData && (
                 <Account
-                    data={profileData}
-                    userData={userData}
+                    data={data}
+                    userData={extraData}
                     accountData={accountData}
                 />
             )}

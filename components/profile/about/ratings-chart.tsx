@@ -11,6 +11,9 @@ import Animated, {
     withTiming,
 } from "react-native-reanimated";
 
+import { SquircleView } from "expo-squircle-view";
+
+
 type RatingDatum = {
     rate: number; // 1 a 5
     count: number;
@@ -116,7 +119,7 @@ export default function RatingBarChart({
                 const response = await api.get(
                     `/users/${data.id}/reviews/chart`,
                 );
-                console.log("Fetched rating buckets:", response.data.buckets);
+                // console.log("Fetched rating buckets:", response.data.buckets);
                 setBuckets(response.data.buckets);
                 setTotalRatings(response.data.totalReviews);
                 setCurrentYearRatings(response.data.currentYearReviews);
@@ -135,7 +138,9 @@ export default function RatingBarChart({
     }, [data]);
 
     return (
-        <View
+        <SquircleView
+            cornerSmoothing={100}
+            preserveSmoothing={true}
             style={{
                 backgroundColor: "#212223",
                 padding: 16,
@@ -240,7 +245,7 @@ export default function RatingBarChart({
                     </View>
                 </>
             )}
-        </View>
+        </SquircleView>
     );
 }
 

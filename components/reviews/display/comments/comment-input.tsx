@@ -103,7 +103,7 @@ export function CommentInput({
         const kbHeight = keyboardHeight.value;
         const isKeyboardOpen = kbHeight > 0;
         return {
-            bottom: isKeyboardOpen ? kbHeight + 8 : tabBarHeight,
+            bottom: isKeyboardOpen ? kbHeight + 8 : tabBarHeight + 16,
         };
     });
 

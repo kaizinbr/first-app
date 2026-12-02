@@ -19,6 +19,7 @@ import StatsSummary from "@/components/profile/lastfm/stats-summary";
 import TopList from "@/components/profile/lastfm/top-list";
 import GenreList from "@/components/profile/lastfm/genre-list";
 import PlayingOnLastFM from "@/components/profile/last-fm-card";
+import { SquircleView } from "expo-squircle-view";
 
 export default function LastFmRoute({ data }: { data: UserProfile }) {
     const { data: lastfmData } = useLastfm(data.id);
@@ -44,7 +45,11 @@ export default function LastFmRoute({ data }: { data: UserProfile }) {
             <View style={[styles.scene, { paddingHorizontal: 0 }]}>
                 <View style={styles.scene}>
                     {lastfmData && (
-                        <View style={styles.sec}>
+                        <SquircleView
+                            cornerSmoothing={100}
+                            preserveSmoothing={true}
+                            style={styles.sec}
+                        >
                             <TextDefault style={styles.title}>
                                 Last.fm de {data.name}
                             </TextDefault>
@@ -98,7 +103,7 @@ export default function LastFmRoute({ data }: { data: UserProfile }) {
                                     </TextDefault>
                                 </View>
                             </View>
-                        </View>
+                        </SquircleView>
                     )}
                     <PlayingOnLastFM data={data} expanded={true} />
                 </View>
@@ -114,7 +119,11 @@ export default function LastFmRoute({ data }: { data: UserProfile }) {
                 />
 
                 {custom && (
-                    <View style={styles.scene}>
+                    <SquircleView
+                        cornerSmoothing={100}
+                        preserveSmoothing={true}
+                        style={styles.scene}
+                    >
                         <DateRangePicker
                             minimumDate={
                                 lastfmData
@@ -125,7 +134,7 @@ export default function LastFmRoute({ data }: { data: UserProfile }) {
                             }
                             onApply={setRange}
                         />
-                    </View>
+                    </SquircleView>
                 )}
 
                 <View style={{ gap: 16, paddingHorizontal: 16, width: "100%" }}>

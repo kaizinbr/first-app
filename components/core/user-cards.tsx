@@ -3,6 +3,8 @@ import TextDefault from "@/components/core/text-core";
 import { useRouter } from "expo-router";
 import { AvatarNoPress } from "@/components/core/avatar";
 
+import { useUserFollowCheck } from "@/lib/queries/user";
+
 export default function UserCards({
     data,
 }: {
@@ -15,11 +17,12 @@ export default function UserCards({
 }) {
     const router = useRouter();
 
-    const handlePress = () => {
-        router.navigate(`/user/${data.username}`);
-    };
+    const { data: isFollowing, isLoading: isFollowCheckLoading } = useUserFollowCheck(data.id);
+    // console.log("isFollowing:", isFollowing, "isFollowCheckLoading:", isFollowCheckLoading);    
 
-    // console.log("User card data:", data);
+    const handlePress = () => {
+        router.navigate(`/user/${data.id}`);
+    };
     return (
         <Pressable
             style={({ pressed }) => [
@@ -28,7 +31,7 @@ export default function UserCards({
             ]}
             onPress={handlePress}
         >
-            <AvatarNoPress data={data} size={40} />
+            <AvatarNoPress data={data} size={44} />
             <View style={styles.btnTextWrapper}>
                 <TextDefault style={styles.btnText}>{data.name}</TextDefault>
                 <TextDefault style={styles.btnSubtext}>@{data.username}</TextDefault>
@@ -41,7 +44,7 @@ const styles = StyleSheet.create({
     btnMain: {
         backgroundColor: "transparent",
         width: "100%",
-        paddingVertical: 8,
+        paddingVertical: 12,
         paddingHorizontal: 16,
         flexDirection: "row",
         alignItems: "center",
@@ -50,8 +53,6 @@ const styles = StyleSheet.create({
     pressedBtnMain: {
         backgroundColor: "#1e1e1e",
         width: "100%",
-        paddingVertical: 8,
-        paddingHorizontal: 16,
         flexDirection: "row",
         alignItems: "center",
         gap: 10,

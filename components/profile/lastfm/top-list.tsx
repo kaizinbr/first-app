@@ -3,8 +3,8 @@ import * as Linking from "expo-linking";
 import TextDefault from "@/components/core/text-core";
 import CoverThumb from "@/components/profile/lastfm/cover-thumb";
 import type { LastfmTopResponse, LastfmTopType } from "@/lib/lastfm-types";
+import { SquircleView } from "expo-squircle-view";
 
-/** Lista numerada de um top (artistas, álbuns ou músicas). Cada item abre a página dele no Last.fm. */
 export default function TopList({
     title,
     type,
@@ -23,7 +23,9 @@ export default function TopList({
     const top = data?.items[0]?.playcount || 1;
 
     return (
-        <View
+        <SquircleView
+            cornerSmoothing={100}
+            preserveSmoothing={true}
             style={{
                 backgroundColor: "#212223",
                 padding: 16,
@@ -86,7 +88,10 @@ export default function TopList({
                                     style={{ color: "#989898", fontSize: 12 }}
                                 >
                                     {item.artist ? `${item.artist} · ` : ""}
-                                    {item.playcount.toLocaleString("pt-BR")} plays
+                                    {item.playcount.toLocaleString(
+                                        "pt-BR",
+                                    )}{" "}
+                                    plays
                                 </TextDefault>
                                 <View
                                     style={{
@@ -110,6 +115,6 @@ export default function TopList({
                     ))}
                 </View>
             )}
-        </View>
+        </SquircleView>
     );
 }

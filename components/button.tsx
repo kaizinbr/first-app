@@ -1,6 +1,14 @@
 import { useRouter, Href } from "expo-router";
 import TextDefault from "@/components/core/text-core";
-import { Pressable, PressableProps, StyleSheet, Text, ActivityIndicator } from "react-native";
+import {
+    Pressable,
+    PressableProps,
+    StyleSheet,
+    Text,
+    ActivityIndicator,
+} from "react-native";
+
+import { SquircleView } from "expo-squircle-view";
 
 type ButtonProps = PressableProps & {
     children: string;
@@ -24,32 +32,44 @@ export default function Button({
     };
 
     return (
-        <Pressable
-            style={({ pressed }) => [
-                styles.button,
-                pressed && styles.pressed,
-                style,
-            ]}
-            onPress={handlePress}
-            disabled={loading}
-            {...props}
+        <SquircleView
+            cornerSmoothing={100}
+            preserveSmoothing={true}
+            style={[styles.buttonWrap]}
         >
-            {loading ? (
-                <ActivityIndicator size="small" color="#fff" />
-            ) : (
-                <TextDefault style={styles.text}>{children}</TextDefault>
-            )}
-        </Pressable>
+            <Pressable
+                style={(state) => [
+                    styles.button,
+                    state.pressed && styles.pressed,
+                    typeof style === "function" ? style(state) : style,
+                ]}
+                onPress={handlePress}
+                disabled={loading}
+                {...props}
+            >
+                {loading ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                    <TextDefault style={styles.text}>{children}</TextDefault>
+                )}
+            </Pressable>
+        </SquircleView>
     );
 }
 
 const styles = StyleSheet.create({
     button: {
         backgroundColor: "#8065ef",
-        padding: 12,
-        borderRadius: 12,
+        padding: 16,
         width: "100%",
         alignItems: "center",
+    },
+
+    buttonWrap: {
+        backgroundColor: "transparent",
+        borderRadius: 16,
+        width: "100%",
+        overflow: "hidden",
     },
     text: {
         color: "#fff",

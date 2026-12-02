@@ -14,7 +14,6 @@ export function useUser(id: string) {
 
             return user;
         },
-        staleTime: 1 * 60 * 60 * 1000, // 1h
     });
 }
 

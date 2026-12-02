@@ -361,7 +361,7 @@ export interface Comment {
     parentId: null | string;
     created_at: string;
     updated_at: string;
-    Profile: CommentProfile;
+    Profile: UserProfile;
     _count: CommentCount;
 }
 

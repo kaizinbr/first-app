@@ -17,10 +17,8 @@ import { useEffect, useState } from "react";
 import { TrashBinMinimalisticIcon } from '@solar-icons/react-native/linear/trash-bin-minimalistic'
 import AntDesign from "@expo/vector-icons/AntDesign";
 
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SquircleView } from "expo-squircle-view";
 
-import Animated from "react-native-reanimated";
-import { LinearGradient } from "expo-linear-gradient";
 import TextDefault from "@/components/core/text-core";
 
 import ConfirmModal from "@/components/core/confirm-modal";
@@ -65,7 +63,7 @@ export default function UnlinkGoogleBtn({
 
     return (
         <>
-            <View style={[styles.btnBg]}>
+            <SquircleView cornerSmoothing={100} preserveSmoothing={true} style={[styles.btnBg]}>
                 <AntDesign name="google" size={24} color="#eee" />
                 <View
                     style={{
@@ -85,7 +83,7 @@ export default function UnlinkGoogleBtn({
                         <TrashBinMinimalisticIcon size={24} color="#eee" />
                     </Pressable>
                 ) : null}
-            </View>
+            </SquircleView>
             <ConfirmModal
                 visible={showConfirmModal}
                 title="Desconectar Conta Google"

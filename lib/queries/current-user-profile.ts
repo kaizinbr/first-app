@@ -17,6 +17,39 @@ export function useCurrentUser() {
     });
 }
 
+export function useCurrentUserAccount() {
+    return useQuery({
+        queryKey: ["me", "current", "account"],
+        queryFn: async ({ signal }) => {
+            const { data } = await api.get(`/me/account`, {
+                signal,
+            });
+
+            const user = data;
+            if (!user) return null;
+
+            return user;
+        },
+    });
+}
+
+export function useCurrentUserExtra() {
+    return useQuery({
+        queryKey: ["me", "current", "extra"],
+        queryFn: async ({ signal }) => {
+            const { data } = await api.get(`/me/user`, {
+                signal,
+            });
+
+            const user = data;
+            if (!user) return null;
+
+            return user;
+        },
+    });
+}
+
+
 export function useUserWishlist(username: string) {
     return useQuery({
         queryKey: ["user", username, "wishlist"],

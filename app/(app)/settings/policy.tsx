@@ -6,6 +6,9 @@ import { useRouter } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SquircleView } from "expo-squircle-view";
+import StatusBar from "@/components/core/status-bar";
+import BackBtn from "@/components/core/back-btn";
 
 export default function IndexSettings() {
     const router = useRouter();
@@ -19,31 +22,13 @@ export default function IndexSettings() {
 
     return (
         <>
-            <Animated.View
-                style={[
-                    styles.statusBarBg,
-                    {
-                        height: insets.top + 24,
-                    },
-                ]}
-                pointerEvents="none"
-            >
-                <LinearGradient
-                    colors={["#161718", "transparent"]}
-                    style={StyleSheet.absoluteFill}
-                />
-            </Animated.View>
-            <Pressable
-                onPress={() => router.back()}
-                style={[styles.backButton, { top: insets.top + 4 }]}
-            >
-                <AltArrowLeftIcon size={32} color="#eee" />
-            </Pressable>
+            <StatusBar />
+            <BackBtn />
             <ScrollView
                 showsVerticalScrollIndicator={false}
                 style={[styles.container, { paddingTop: FIXED_BAR_HEIGHT }]}
             >
-                <View style={[styles.section, { padding: 16 }]}>
+                <SquircleView cornerSmoothing={100} preserveSmoothing={true} style={[styles.section, { padding: 16 }]}>
                     <TextDefault style={[styles.textDefault, styles.title]}>
                         Políticas de privacidade
                     </TextDefault>
@@ -179,8 +164,8 @@ export default function IndexSettings() {
                         </Text>
                         .
                     </TextDefault>
-                </View>
-                <View style={[styles.section, { padding: 16 }]}>
+                </SquircleView>
+                <SquircleView cornerSmoothing={100} preserveSmoothing={true} style={[styles.section, { padding: 16, marginTop: 16 }]}>
                     <TextDefault style={[styles.textDefault, styles.title]}>
                         Termos de uso
                     </TextDefault>
@@ -215,8 +200,8 @@ export default function IndexSettings() {
                         Qualquer disputa relacionada a estes termos de uso será
                         resolvida exclusivamente nos tribunais do Brasil.
                     </TextDefault>
-                </View>
-                <View style={[styles.section, { padding: 16 }]}>
+                </SquircleView>
+                <SquircleView cornerSmoothing={100} preserveSmoothing={true} style={[styles.section, { padding: 16, marginTop: 16 }]}>
                     <TextDefault style={[styles.textDefault, styles.title]}>
                         Atualizações
                     </TextDefault>
@@ -233,7 +218,7 @@ export default function IndexSettings() {
                         mudanças nas políticas de privacidade e termos de uso da
                         Pitchforkd.
                     </TextDefault>
-                </View>
+                </SquircleView>
                 <View style={[{ height: 160 }]} />
             </ScrollView>
         </>
@@ -289,7 +274,7 @@ const styles = StyleSheet.create({
     section: {
         backgroundColor: "#212223",
         padding: 16,
-        borderRadius: 12,
+        borderRadius: 18,
         overflow: "hidden",
     },
     backButton: {

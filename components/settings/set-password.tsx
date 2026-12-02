@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import {
     KeyboardAvoidingView,
     Pressable,
+    ScrollView,
     StyleSheet,
     View,
 } from "react-native";
@@ -16,6 +17,16 @@ import TextDefault from "@/components/core/text-core";
 
 import VerifyToken from "@/components/settings/verify-token";
 import { authClient } from "@/lib/auth-client";
+
+import { SquircleView } from "expo-squircle-view";
+import StatusBar from "@/components/core/status-bar";
+import BackBtn from "@/components/core/back-btn";
+import {
+    useCurrentUser,
+    useCurrentUserAccount,
+    useCurrentUserExtra,
+} from "@/lib/queries/current-user-profile";
+import api from "@/lib/api";
 
 export default function Password({
     data,
@@ -37,8 +48,7 @@ export default function Password({
                   account.providerId === "credential" && !!account.password,
           )
         : accountData?.providerId === "credential" && !!accountData?.password;
-    const [step, setStep] = useState(2);
-
+    const [step, setStep] = useState(0);
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
@@ -50,13 +60,6 @@ export default function Password({
     const [isSpecialCharOk, setIsSpecialCharOk] = useState(false);
     const [isEqual, setIsEqual] = useState(false);
     const [hasSpace, setHasSpace] = useState(false);
-
-    console.log(
-        accountData.some(
-            (account: any) =>
-                account.providerId === "credential" && !!account.password,
-        ),
-    );
 
     const handleCheckPassword = (password: string) => {
         setIsLengthOk(password.length >= 8 && password.length <= 32);
@@ -93,23 +96,14 @@ export default function Password({
             return;
         }
 
-        console.log(newPassword);
-
         try {
-            const setPasswordResponse = await api.post(
-                "/me/account/set-password",
-                {
-                    // current_password: currentPassword,
-                    new_password: newPassword,
-                    confirm_password: confirmPassword,
-                },
-            );
+            const response = await api.post("/me/account/set-password", {
+                new_password: newPassword,
+                confirm_password: confirmPassword,
+            });
 
-            if (setPasswordresponse.data.error) {
-                console.error(
-                    "Error changing password:",
-                    setPasswordresponse.data.error,
-                );
+            if (response.data.error) {
+                console.error("Error changing password:", response.data.error);
                 setMessage(
                     "Ocorreu um erro ao alterar a senha. Tente novamente.",
                 );
@@ -149,74 +143,113 @@ export default function Password({
     };
 
     return (
-        <KeyboardAvoidingView
-            style={[styles.container, { paddingTop: FIXED_BAR_HEIGHT }]}
-        >
-            <Pressable
-                onPress={() => router.back()}
-                style={[styles.backButton, { top: insets.top + 4 }]}
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+            <StatusBar />
+            <BackBtn />
+
+            <ScrollView
+                contentContainerStyle={[
+                    styles.container,
+                    { paddingTop: FIXED_BAR_HEIGHT },
+                ]}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
             >
-                <AltArrowLeftIcon size={32} color="#eee" />
-            </Pressable>
-
-            {step === 0 && (
-                <View style={[styles.section, { padding: 16 }]}>
-                    <TextDefault
-                        style={[
-                            styles.textDefault,
-                            // styles.title,
-                            { marginBottom: 8 },
-                        ]}
-                    >
-                        Para definir uma senha, precisamos que verifique seu
-                        email.
-                    </TextDefault>
-
-                    <Pressable
-                        onPress={handleResetPassword}
-                        style={[
-                            styles.button,
-                            { marginTop: 16, backgroundColor: "#8065ef" },
-                        ]}
+                {step === 0 && (
+                    <SquircleView
+                        cornerSmoothing={100}
+                        preserveSmoothing={true}
+                        style={[styles.section, { padding: 16 }]}
                     >
                         <TextDefault
                             style={[
                                 styles.textDefault,
-                                { color: "#fff", fontWeight: "bold" },
+                                // styles.title,
                             ]}
                         >
-                            Verificar
+                            Para definir uma senha, precisamos que verifique
+                            seu email.
                         </TextDefault>
-                    </Pressable>
-                </View>
-            )}
 
-            {step === 1 && (
-                <VerifyToken userData={userData} setStep={setStep} />
-            )}
+                        <SquircleView
+                            cornerSmoothing={100}
+                            preserveSmoothing={true}
+                            style={[
+                                styles.buttonWrap,
+                                {
+                                    marginTop: 16,
+                                },
+                            ]}
+                        >
+                            <Pressable
+                                onPress={handleResetPassword}
+                                style={[
+                                    styles.button,
+                                    { backgroundColor: "#8065ef" },
+                                ]}
+                            >
+                                <TextDefault
+                                    style={[
+                                        styles.textDefault,
+                                        { color: "#fff", fontWeight: "bold" },
+                                    ]}
+                                >
+                                    Verificar
+                                </TextDefault>
+                            </Pressable>
+                        </SquircleView>
+                    </SquircleView>
+                )}
 
-            {step === 2 && (
-                <View style={[styles.section, { padding: 16 }]}>
-                    <TextDefault
-                        style={[
-                            styles.textDefault,
-                            // styles.title,
-                            { marginBottom: 16 },
-                        ]}
+                {step === 1 && (
+                    <VerifyToken userData={userData} setStep={setStep} />
+                )}
+
+                {step === 2 && (
+                    <SquircleView
+                        cornerSmoothing={100}
+                        preserveSmoothing={true}
+                        style={[styles.section, { padding: 16 }]}
                     >
-                        Defina uma senha para sua conta.
-                    </TextDefault>
-                    <TextDefault
-                        style={[
-                            styles.textDefault,
-                            // styles.title,
-                            { marginBottom: 8 },
-                        ]}
-                    >
-                        Parâmetros de senha:
-                    </TextDefault>
+                        <TextDefault
+                            style={[
+                                styles.textDefault,
+                                // styles.title,
+                                { marginBottom: 16 },
+                            ]}
+                        >
+                            Defina uma senha para sua conta.
+                        </TextDefault>
+                        <TextDefault
+                            style={[
+                                styles.textDefault,
+                                // styles.title,
+                                { marginBottom: 8 },
+                            ]}
+                        >
+                            Parâmetros de senha:
+                        </TextDefault>
 
-                    {hasSpace && (
+                        {hasSpace && (
+                            <View
+                                style={{
+                                    flexDirection: "row",
+                                    gap: 4,
+                                    marginBottom: 4,
+                                }}
+                            >
+                                <TextDefault
+                                    style={[
+                                        styles.textDefault,
+                                        { fontSize: 14 },
+                                        { color: "#eee" },
+                                    ]}
+                                >
+                                    Não pode conter espaços em branco!
+                                </TextDefault>
+                            </View>
+                        )}
+
                         <View
                             style={{
                                 flexDirection: "row",
@@ -224,188 +257,183 @@ export default function Password({
                                 marginBottom: 4,
                             }}
                         >
+                            <Unread
+                                size={20}
+                                color={isLengthOk ? "#4caf50" : "#eee"}
+                            />
                             <TextDefault
                                 style={[
                                     styles.textDefault,
                                     { fontSize: 14 },
-                                    { color: "#eee" },
+                                    { color: isLengthOk ? "#4caf50" : "#eee" },
                                 ]}
                             >
-                                Não pode conter espaços em branco!
+                                Entre 8 e 32 caracteres
                             </TextDefault>
                         </View>
-                    )}
 
-                    <View
-                        style={{
-                            flexDirection: "row",
-                            gap: 4,
-                            marginBottom: 4,
-                        }}
-                    >
-                        <Unread
-                            size={20}
-                            color={isLengthOk ? "#4caf50" : "#eee"}
+                        <View
+                            style={{
+                                flexDirection: "row",
+                                gap: 4,
+                                marginBottom: 4,
+                            }}
+                        >
+                            <Unread
+                                size={20}
+                                color={isCharOk ? "#4caf50" : "#eee"}
+                            />
+                            <TextDefault
+                                style={[
+                                    styles.textDefault,
+                                    { fontSize: 14 },
+                                    { color: isCharOk ? "#4caf50" : "#eee" },
+                                ]}
+                            >
+                                Letras maiúsculas e minúsculas
+                            </TextDefault>
+                        </View>
+
+                        <View
+                            style={{
+                                flexDirection: "row",
+                                gap: 4,
+                                marginBottom: 4,
+                            }}
+                        >
+                            <Unread
+                                size={20}
+                                color={isSpecialCharOk ? "#4caf50" : "#eee"}
+                            />
+                            <TextDefault
+                                style={[
+                                    styles.textDefault,
+                                    { fontSize: 14 },
+                                    {
+                                        color: isSpecialCharOk
+                                            ? "#4caf50"
+                                            : "#eee",
+                                    },
+                                ]}
+                            >
+                                Pelo menos um número ou caractere especial
+                            </TextDefault>
+                        </View>
+
+                        <View
+                            style={{
+                                flexDirection: "row",
+                                gap: 4,
+                                marginBottom: 16,
+                            }}
+                        >
+                            <Unread
+                                size={20}
+                                color={isEqual ? "#4caf50" : "#eee"}
+                            />
+                            <TextDefault
+                                style={[
+                                    styles.textDefault,
+                                    { fontSize: 14 },
+                                    { color: isEqual ? "#4caf50" : "#eee" },
+                                ]}
+                            >
+                                As senhas devem ser iguais
+                            </TextDefault>
+                        </View>
+
+                        {message ? (
+                            <TextDefault
+                                style={[
+                                    styles.textDefault,
+                                    { color: "#ff6b6b", marginBottom: 16 },
+                                ]}
+                            >
+                                {message}
+                            </TextDefault>
+                        ) : null}
+
+                        <TextDefault
+                            style={[
+                                styles.textDefault,
+                                styles.title,
+                                { marginBottom: 4 },
+                            ]}
+                        >
+                            Nova senha
+                        </TextDefault>
+                        <PasswordInput
+                            placeholder="Nova senha"
+                            value={newPassword}
+                            onChangeText={handleChangePassword}
                         />
                         <TextDefault
                             style={[
                                 styles.textDefault,
-                                { fontSize: 14 },
-                                { color: isLengthOk ? "#4caf50" : "#eee" },
+                                styles.title,
+                                { marginBottom: 4, marginTop: 16 },
                             ]}
                         >
-                            Entre 8 e 32 caracteres
+                            Confirmar senha
                         </TextDefault>
-                    </View>
-
-                    <View
-                        style={{
-                            flexDirection: "row",
-                            gap: 4,
-                            marginBottom: 4,
-                        }}
-                    >
-                        <Unread
-                            size={20}
-                            color={isCharOk ? "#4caf50" : "#eee"}
+                        <PasswordInput
+                            placeholder="Confirmar senha"
+                            value={confirmPassword}
+                            onChangeText={handleConfirmPassword}
                         />
-                        <TextDefault
+                        <SquircleView
+                            cornerSmoothing={100}
+                            preserveSmoothing={true}
                             style={[
-                                styles.textDefault,
-                                { fontSize: 14 },
-                                { color: isCharOk ? "#4caf50" : "#eee" },
+                                styles.buttonWrap,
+                                {
+                                    marginTop: 16,
+                                },
                             ]}
                         >
-                            Letras maiúsculas e minúsculas
-                        </TextDefault>
-                    </View>
-
-                    <View
-                        style={{
-                            flexDirection: "row",
-                            gap: 4,
-                            marginBottom: 4,
-                        }}
-                    >
-                        <Unread
-                            size={20}
-                            color={isSpecialCharOk ? "#4caf50" : "#eee"}
-                        />
-                        <TextDefault
-                            style={[
-                                styles.textDefault,
-                                { fontSize: 14 },
-                                { color: isSpecialCharOk ? "#4caf50" : "#eee" },
-                            ]}
-                        >
-                            Pelo menos um número ou caractere especial
-                        </TextDefault>
-                    </View>
-
-                    <View
-                        style={{
-                            flexDirection: "row",
-                            gap: 4,
-                            marginBottom: 16,
-                        }}
-                    >
-                        <Unread
-                            size={20}
-                            color={isEqual ? "#4caf50" : "#eee"}
-                        />
-                        <TextDefault
-                            style={[
-                                styles.textDefault,
-                                { fontSize: 14 },
-                                { color: isEqual ? "#4caf50" : "#eee" },
-                            ]}
-                        >
-                            As senhas devem ser iguais
-                        </TextDefault>
-                    </View>
-
-                    {message ? (
-                        <TextDefault
-                            style={[
-                                styles.textDefault,
-                                { color: "#ff6b6b", marginBottom: 16 },
-                            ]}
-                        >
-                            {message}
-                        </TextDefault>
-                    ) : null}
-
-                    <TextDefault
-                        style={[
-                            styles.textDefault,
-                            styles.title,
-                            { marginBottom: 4 },
-                        ]}
-                    >
-                        Nova senha
-                    </TextDefault>
-                    <PasswordInput
-                        placeholder="Nova senha"
-                        value={newPassword}
-                        onChangeText={handleChangePassword}
-                    />
-                    <TextDefault
-                        style={[
-                            styles.textDefault,
-                            styles.title,
-                            { marginBottom: 4, marginTop: 16 },
-                        ]}
-                    >
-                        Confirmar senha
-                    </TextDefault>
-                    <PasswordInput
-                        placeholder="Confirmar senha"
-                        value={confirmPassword}
-                        onChangeText={handleConfirmPassword}
-                    />
-                    <Pressable
-                        onPress={handleSetPassword}
-                        style={[
-                            styles.button,
-                            {
-                                marginTop: 16,
-                                backgroundColor: "#8065ef",
-                                opacity:
+                            <Pressable
+                                onPress={handleSetPassword}
+                                style={[
+                                    styles.button,
+                                    {
+                                        backgroundColor: "#8065ef",
+                                        opacity:
+                                            !isLengthOk ||
+                                            !isCharOk ||
+                                            !isSpecialCharOk ||
+                                            !isEqual ||
+                                            hasSpace
+                                                ? 0.6
+                                                : 1,
+                                    },
+                                ]}
+                                disabled={
                                     !isLengthOk ||
                                     !isCharOk ||
                                     !isSpecialCharOk ||
                                     !isEqual ||
                                     hasSpace
-                                        ? 0.6
-                                        : 1,
-                            },
-                        ]}
-                        disabled={
-                            !isLengthOk ||
-                            !isCharOk ||
-                            !isSpecialCharOk ||
-                            !isEqual ||
-                            hasSpace
-                        }
-                    >
-                        <TextDefault
-                            style={[
-                                styles.textDefault,
-                                { color: "#fff", fontWeight: "bold" },
-                            ]}
-                        >
-                            Salvar
-                        </TextDefault>
-                    </Pressable>
-                </View>
-            )}
+                                }
+                            >
+                                <TextDefault
+                                    style={[
+                                        styles.textDefault,
+                                        { color: "#fff", fontWeight: "bold" },
+                                    ]}
+                                >
+                                    Salvar
+                                </TextDefault>
+                            </Pressable>
+                        </SquircleView>
+                    </SquircleView>
+                )}
+            </ScrollView>
         </KeyboardAvoidingView>
     );
 }
 
 const styles = StyleSheet.create({
     container: {
-        flex: 1,
         gap: 16,
         padding: 16,
         width: "100%",
@@ -423,7 +451,12 @@ const styles = StyleSheet.create({
     section: {
         backgroundColor: "#212223",
         padding: 0,
-        borderRadius: 12,
+        borderRadius: 18,
+        overflow: "hidden",
+    },
+    buttonWrap: {
+        backgroundColor: "transparent",
+        borderRadius: 16,
         overflow: "hidden",
     },
     button: {
@@ -433,7 +466,6 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
         gap: 12,
-        borderRadius: 12,
     },
     divider: {
         height: 1,

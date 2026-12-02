@@ -12,9 +12,9 @@ import {
     View,
 } from "react-native";
 
-import { LockPasswordIcon } from '@solar-icons/react-native/bold/lock-password'
-import { PasswordIcon } from '@solar-icons/react-native/bold/password'
-import { AltArrowLeftIcon } from '@solar-icons/react-native/linear/alt-arrow-left'
+import { LockPasswordIcon } from "@solar-icons/react-native/bold/lock-password";
+import { PasswordIcon } from "@solar-icons/react-native/bold/password";
+import { AltArrowLeftIcon } from "@solar-icons/react-native/linear/alt-arrow-left";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -22,38 +22,33 @@ import TextDefault from "@/components/core/text-core";
 import UnlinkGoogleBtn from "@/components/settings/unlink-google-btn";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated from "react-native-reanimated";
+import { SquircleView } from "expo-squircle-view";
+import StatusBar from "@/components/core/status-bar";
+import BackBtn from "@/components/core/back-btn";
+import {
+    useCurrentUser,
+    useCurrentUserAccount,
+    useCurrentUserExtra,
+} from "@/lib/queries/current-user-profile";
 
 export default function PasswordSettings() {
     const router = useRouter();
     const insets = useSafeAreaInsets();
 
+    const { data, isLoading } = useCurrentUser();
+    const { data: accountData, isLoading: isAccountLoading } =
+        useCurrentUserAccount();
+    const { data: extraData, isLoading: isExtraLoading } =
+        useCurrentUserExtra();
+
     const [loading, setLoading] = useState(true);
-    const [profileData, setProfileData] = useState<UserProfile | null>(null);
-    const [userData, setUserData] = useState<any>(null);
-    const [accountData, setAccountData] = useState<any>(null);
-    const [colors, setColors] = useState<Palette | any>(null);
-    const [dominantColor, setDominantColor] = useState<string | null>(null);
     const [accounts, setAccounts] = useState<any>(null);
 
     useEffect(() => {
         const fetchProfileData = async () => {
             try {
-                const response = await api.get("/me");
-                setProfileData(response.data);
-
-                const userResponse = await api.get("/me/user");
-                console.log("User data fetched successfully:", userResponse);
-                setUserData(userResponse);
-
-                const accountResponse = await api.get("/me/account");
-                console.log(
-                    "Account data fetched successfully:",
-                    accountResponse,
-                );
-                setAccountData(accountResponse);
-
                 const baccounts = await authClient.listAccounts();
-                console.log("Accounts fetched successfully:", baccounts);
+                console.log("ACCOUNTS", baccounts);
                 setAccounts(baccounts);
 
                 setLoading(false);
@@ -67,27 +62,9 @@ export default function PasswordSettings() {
 
     return (
         <>
-            <Animated.View
-                style={[
-                    styles.statusBarBg,
-                    {
-                        height: insets.top + 24,
-                    },
-                ]}
-                pointerEvents="none"
-            >
-                <LinearGradient
-                    colors={["#161718", "transparent"]}
-                    style={StyleSheet.absoluteFill}
-                />
-            </Animated.View>
-            <Pressable
-                onPress={() => router.back()}
-                style={[styles.backButton, { top: insets.top + 4 }]}
-            >
-                <AltArrowLeftIcon size={32} color="#eee" />
-            </Pressable>
-            {loading ? (
+            <StatusBar />
+            <BackBtn />
+            {loading || isAccountLoading || isExtraLoading || isLoading ? (
                 <View style={styles.overlay}>
                     <ActivityIndicator size="large" color="#8065ef" />
                 </View>
@@ -117,45 +94,71 @@ export default function PasswordSettings() {
                                 account.providerId === "credential",
                         ) ? (
                             <>
-                                <Pressable
-                                    onPress={() =>
-                                        router.push(
-                                            "/(app)/settings/change-password",
-                                        )
-                                    }
-                                    style={[styles.btnBg]}
+                                <SquircleView
+                                    cornerSmoothing={100}
+                                    preserveSmoothing={true}
+                                    style={[styles.btnWrap]}
                                 >
-                                    <LockPasswordIcon size={24} color="#eee" />
-                                    <TextDefault style={styles.btnText}>
-                                        Alterar minha senha
-                                    </TextDefault>
-                                </Pressable>
-                                <Pressable
-                                    onPress={() =>
-                                        router.push(
-                                            "/(app)/settings/forgot-password",
-                                        )
-                                    }
-                                    style={[styles.btnBg]}
+                                    <Pressable
+                                        onPress={() =>
+                                            router.push(
+                                                "/(app)/settings/change-password",
+                                            )
+                                        }
+                                        style={[styles.btnBg]}
+                                    >
+                                        <LockPasswordIcon
+                                            size={24}
+                                            color="#eee"
+                                        />
+                                        <TextDefault style={styles.btnText}>
+                                            Alterar minha senha
+                                        </TextDefault>
+                                    </Pressable>
+                                </SquircleView>
+                                <SquircleView
+                                    cornerSmoothing={100}
+                                    preserveSmoothing={true}
+                                    style={[styles.btnWrap]}
                                 >
-                                    <LockPasswordIcon size={24} color="#eee" />
-                                    <TextDefault style={styles.btnText}>
-                                        Esqueci minha senha
-                                    </TextDefault>
-                                </Pressable>
+                                    <Pressable
+                                        onPress={() =>
+                                            router.push(
+                                                "/(app)/settings/forgot-password",
+                                            )
+                                        }
+                                        style={[styles.btnBg]}
+                                    >
+                                        <LockPasswordIcon
+                                            size={24}
+                                            color="#eee"
+                                        />
+                                        <TextDefault style={styles.btnText}>
+                                            Esqueci minha senha
+                                        </TextDefault>
+                                    </Pressable>
+                                </SquircleView>
                             </>
                         ) : (
-                            <Pressable
-                                onPress={() =>
-                                    router.push("/(app)/settings/set-password")
-                                }
-                                style={[styles.btnBg]}
+                            <SquircleView
+                                cornerSmoothing={100}
+                                preserveSmoothing={true}
+                                style={[styles.btnWrap]}
                             >
-                                <PasswordIcon size={24} color="#eee" />
-                                <TextDefault style={styles.btnText}>
-                                    Definir senha
-                                </TextDefault>
-                            </Pressable>
+                                <Pressable
+                                    onPress={() =>
+                                        router.push(
+                                            "/(app)/settings/set-password",
+                                        )
+                                    }
+                                    style={[styles.btnBg]}
+                                >
+                                    <PasswordIcon size={24} color="#eee" />
+                                    <TextDefault style={styles.btnText}>
+                                        Definir senha
+                                    </TextDefault>
+                                </Pressable>
+                            </SquircleView>
                         )}
 
                         {/* {loading ? (
@@ -211,11 +214,13 @@ const styles = StyleSheet.create({
         height: 40,
         justifyContent: "center",
     },
-    btnBg: {
-        backgroundColor: "#212223",
-        padding: 12,
+    btnWrap: {
         borderRadius: 12,
         overflow: "hidden",
+        backgroundColor: "#212223",
+    },
+    btnBg: {
+        padding: 12,
         flexDirection: "row",
         alignItems: "center",
         gap: 12,

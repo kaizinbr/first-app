@@ -8,7 +8,7 @@ import { SquircleView } from "expo-squircle-view";
 export default function ProfileImage({ data }: { data: UserProfile }) {
     const [showModal, setShowModal] = useState(false);
     const width = Dimensions.get("window").width;
-    const imageSize = width * 0.35; // 35% da largura da tela
+    const imageSize = width * 0.30; // 30% da largura da tela
 
     return (
         <>
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
         color: "#929292",
         fontSize: 12,
         position: "absolute",
-        bottom: "-15%",
+        bottom: "-10%",
         zIndex: 10,
         backgroundColor: "#8065ef",
         paddingHorizontal: 8,

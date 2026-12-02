@@ -64,7 +64,6 @@ export function ResultArtistBtn({ data }: { data: Artist }) {
 
 export function ResultAlbumBtn({ data }: { data: Album }) {
     const router = useRouter();
-    // console.log("Renderizando ResultAlbumBtn para:", data.name);
 
     const handlePress = () => {
         router.push({
@@ -140,22 +139,13 @@ const styles = StyleSheet.create({
         backgroundColor: "transparent",
         width: "100%",
         paddingVertical: 12,
-        paddingHorizontal: 12,
-        borderRadius: 12,
-
+        paddingHorizontal: 16,
         flexDirection: "row",
         alignItems: "center",
         gap: 10,
     },
     pressedBtnMain: {
         backgroundColor: "#212223",
-        width: "100%",
-        paddingVertical: 12,
-        paddingHorizontal: 12,
-        borderRadius: 12,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 10,
     },
     btnText: {
         fontWeight: "bold",

@@ -78,7 +78,7 @@ export function AvatarNoPress({
                 {
                     width: size || 32,
                     height: size || 32,
-                    borderRadius: (size || 32) * 0.36,
+                    borderRadius: (size || 32) * 0.38,
                     overflow: "hidden",
                 },
                 containerStyle,

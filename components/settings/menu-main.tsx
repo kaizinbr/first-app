@@ -1,7 +1,7 @@
 import ConfirmModal from "@/components/core/confirm-modal";
 import * as React from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-
+import { SquircleView } from "expo-squircle-view";
 import { AvatarNoPress } from "@/components/core/avatar";
 
 import { CodeSquareIcon } from "@solar-icons/react-native/bold/code-square";
@@ -12,7 +12,7 @@ import { Logout2Icon } from "@solar-icons/react-native/bold/logout-2";
 import { QuestionSquareIcon } from "@solar-icons/react-native/bold/question-square";
 import { ShieldCheckIcon } from "@solar-icons/react-native/bold/shield-check";
 import { UserIcon } from "@solar-icons/react-native/bold/user";
-
+import { DatabaseIcon } from "@solar-icons/react-native/bold/database";
 import { UserProfile } from "@/lib/types";
 import { AltArrowLeftIcon } from "@solar-icons/react-native/outline/alt-arrow-left";
 import { AltArrowRightIcon as AltArrowRight } from "@solar-icons/react-native/outline/alt-arrow-right";
@@ -53,14 +53,11 @@ export default function Menu({
 
     return (
         <View style={[styles.container, { paddingTop: FIXED_BAR_HEIGHT }]}>
-            <Pressable
-                onPress={() => router.back()}
-                style={[styles.backButton, { top: insets.top + 4 }]}
+            <SquircleView
+                cornerSmoothing={100}
+                preserveSmoothing={true}
+                style={styles.section}
             >
-                <AltArrowLeftIcon size={32} color="#eee" />
-            </Pressable>
-            {/* <Text style={styles.title}>Conta</Text> */}
-            <View style={styles.section}>
                 <Pressable
                     style={styles.button}
                     onPress={() => {
@@ -82,8 +79,12 @@ export default function Menu({
                     </View>
                     <AltArrowRight size={24} color="#eee" />
                 </Pressable>
-            </View>
-            <View style={styles.section}>
+            </SquircleView>
+            <SquircleView
+                cornerSmoothing={100}
+                preserveSmoothing={true}
+                style={styles.section}
+            >
                 <Pressable
                     style={({ pressed }) => [
                         styles.button,
@@ -140,8 +141,12 @@ export default function Menu({
                         Alterar e-mail
                     </TextDefault>
                 </Pressable>
-            </View>
-            <View style={styles.section}>
+            </SquircleView>
+            <SquircleView
+                cornerSmoothing={100}
+                preserveSmoothing={true}
+                style={styles.section}
+            >
                 <Pressable
                     style={({ pressed }) => [
                         styles.button,
@@ -217,8 +222,32 @@ export default function Menu({
                         Nerdices do App
                     </TextDefault>
                 </Pressable>
-            </View>
-            <View style={styles.section}>
+
+                <View style={styles.divider} />
+                <Pressable
+                    style={({ pressed }) => [
+                        styles.button,
+                        {
+                            backgroundColor: pressed
+                                ? "rgba(255, 255, 255, 0.05)"
+                                : "transparent",
+                        },
+                    ]}
+                    onPress={() => {
+                        router.push("/(app)/settings/cache");
+                    }}
+                >
+                    <DatabaseIcon size={24} color="#eee" />
+                    <TextDefault style={styles.textDefault}>
+                        Armazenamento e cache
+                    </TextDefault>
+                </Pressable>
+            </SquircleView>
+            <SquircleView
+                cornerSmoothing={100}
+                preserveSmoothing={true}
+                style={styles.section}
+            >
                 <Pressable
                     style={({ pressed }) => [
                         styles.button,
@@ -237,8 +266,12 @@ export default function Menu({
                         Área de teste
                     </TextDefault>
                 </Pressable>
-            </View>
-            <View style={styles.section}>
+            </SquircleView>
+            <SquircleView
+                cornerSmoothing={100}
+                preserveSmoothing={true}
+                style={styles.section}
+            >
                 <Pressable
                     style={({ pressed }) => [
                         styles.button,
@@ -257,7 +290,7 @@ export default function Menu({
                         Sair
                     </TextDefault>
                 </Pressable>
-            </View>
+            </SquircleView>
 
             <ConfirmModal
                 visible={showDeleteModal}
@@ -296,7 +329,7 @@ const styles = StyleSheet.create({
     section: {
         backgroundColor: "#212223",
         padding: 0,
-        borderRadius: 12,
+        borderRadius: 18,
         overflow: "hidden",
     },
     button: {

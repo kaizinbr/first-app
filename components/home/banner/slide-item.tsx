@@ -21,7 +21,7 @@ import { Palette } from "@/lib/types";
 import { LinearGradient } from "expo-linear-gradient";
 import TextDefault from "@/components/core/text-core";
 
-
+import { SquircleView } from "expo-squircle-view";
 import { getPalette } from "expo-color-thief-native";
 import { selectBackgroundColor } from "@/lib/util/selectRightColor";
 
@@ -73,75 +73,79 @@ export const SlideItem: React.FC<Props> = (props) => {
     return (
         <>
             {mainColor && colorFill && (
-                <Animated.View
-                    testID={testID}
-                    style={{
-                        flex: 1,
-                        alignItems: "flex-start",
-                        justifyContent: "flex-start",
-                        backgroundColor: mainColor,
-                        borderRadius: 32,
-                        overflow: "hidden",
-                    }}
-                    {...animatedViewProps}
-                >
-                    <Pressable
-                        style={{
+                <SquircleView
+                    cornerSmoothing={100}
+                    preserveSmoothing={true}
+                    style={[
+                        {
                             flex: 1,
-                            width: "100%",
-                            height: "100%",
+                            overflow: "hidden",
+                            borderRadius: 32,
+                            backgroundColor: mainColor,
+                        },
+                    ]}
+                >
+                    <Animated.View
+                        testID={testID}
+                        style={{
                             alignItems: "flex-start",
                             justifyContent: "flex-start",
-                            borderRadius: 24,
-                            overflow: "hidden",
+                            backgroundColor: mainColor,
+                            height: "100%",
+                            width: "100%",
                         }}
-                        onPress={() => router.push(`/album/${item.album_id}`)}
+                        {...animatedViewProps}
                     >
-                        <View
-                            style={[
-                                styles.back,
-                                {
-                                    backgroundColor: mainColor,
-                                },
-                            ]}
-                        />
-                        <LinearGradient
-                            colors={[
-                                mainColor,
-                                "transparent",
-                            ]}
-                            start={{ x: 0, y: 0 }}
-                            end={{ x: 1, y: 0 }}
-                            style={[styles.gradient]}
-                        />
-                        {/* <View
-                            style={[
-                                styles.gradient,
-                                {
-                                    backgroundColor: "red",
-                                },
-                            ]}
-                        ></View> */}
-                        <Image
-                            source={{ uri: item.src }}
-                            style={styles.img}
-                            contentFit="contain"
-                        />
-                        <View style={styles.overlay}>
-                            <View style={styles.overlayTextContainer}>
-                                <TextDefault style={styles.titleText}
-                                    numberOfLines={3}
-                                    ellipsizeMode="tail"
-                                >
-                                    {item.title}
-                                </TextDefault>
-                                <TextDefault style={styles.artistText}>
-                                    {item.artist}
-                                </TextDefault>
+                        <Pressable
+                            style={{
+                                flex: 1,
+                                width: "100%",
+                                height: "100%",
+                                alignItems: "flex-start",
+                                justifyContent: "flex-start",
+                                borderRadius: 24,
+                                overflow: "hidden",
+                            }}
+                            onPress={() =>
+                                router.push(`/album/${item.album_id}`)
+                            }
+                        >
+                            <View
+                                style={[
+                                    styles.back,
+                                    {
+                                        backgroundColor: mainColor,
+                                    },
+                                ]}
+                            />
+                            <LinearGradient
+                                colors={[mainColor, "transparent"]}
+                                start={{ x: 0, y: 0 }}
+                                end={{ x: 1, y: 0 }}
+                                style={[styles.gradient]}
+                            />
+                            <Image
+                                source={{ uri: item.src }}
+                                style={styles.img}
+                                contentFit="contain"
+                            />
+                            <View style={styles.overlay}>
+                                <View style={styles.overlayTextContainer}>
+                                    <TextDefault
+                                        style={styles.titleText}
+                                        numberOfLines={3}
+                                        ellipsizeMode="tail"
+                                    >
+                                        {item.title}
+                                    </TextDefault>
+                                    <TextDefault style={styles.artistText}>
+                                        {item.artist}
+                                    </TextDefault>
+                                </View>
                             </View>
-                        </View>
-                    </Pressable>
-                </Animated.View>
+                        </Pressable>
+                    </Animated.View>
+                </SquircleView>
             )}
         </>
     );
@@ -157,12 +161,8 @@ const styles = StyleSheet.create({
         zIndex: 10,
     },
     gradient: {
-        // width: "20%",
         height: "100%",
-        aspectRatio: 1.01/1,
-        // alignItems: "center",
-        // justifyContent: "center",
-        // marginRight: 224,
+        aspectRatio: 1.01 / 1,
         zIndex: 10,
         position: "absolute",
         right: 0,
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     titleText: {
         color: "white",
         fontSize: 24,
-    
+
         fontWeight: "bold",
         shadowColor: "rgba(0, 0, 0, 0.8)",
         shadowOffset: { width: 0, height: 2 },

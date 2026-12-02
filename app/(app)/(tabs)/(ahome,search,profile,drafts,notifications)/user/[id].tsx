@@ -26,7 +26,7 @@ export default function UserProfilePage() {
     
     return (
         <View style={styles.container}>
-            {isPending || isPaletteLoading ? (
+            {isLoading || isPaletteLoading ? (
                 <View style={styles.overlay}>
                     <ActivityIndicator size="large" color="#8065ef" />
                 </View>

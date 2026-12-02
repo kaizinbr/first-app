@@ -33,6 +33,7 @@ import { ShareSmBtn } from "@/components/core/share-btn";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LikeCommentButton } from "@/components/reviews/like-btn";
+import Avatar from "@/components/core/avatar";
 
 const markdown = `
 **Teste negrito** *italico* e normal aaaaa ***e os dois***
@@ -87,10 +88,7 @@ export default function CommentCard({
                 }}
             >
                 <View style={styles.card}>
-                    <Image
-                        source={{ uri: commentData.Profile.avatar_url! }}
-                        style={styles.cardImage}
-                    />
+                    <Avatar data={commentData.Profile} size={40} />
                     <View style={styles.cardContent}>
                         <View
                             style={{
@@ -335,7 +333,7 @@ export default function CommentCard({
                                     pathname:
                                         "/(app)/(tabs)/(ahome)/user/[id]",
                                     params: {
-                                        id: commentData.Profile.username,
+                                        id: commentData.Profile.id,
                                     },
                                 });
                                 dismiss();
@@ -367,7 +365,7 @@ export default function CommentCard({
             </BottomSheetModal>
             <ConfirmModal
                 visible={showDeleteModal}
-                title="Apagar avaliação"
+                title="Apagar comentário"
                 message="Essa ação não pode ser desfeita."
                 confirmLabel="Apagar"
                 cancelLabel="Cancelar"

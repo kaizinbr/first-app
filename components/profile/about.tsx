@@ -8,6 +8,7 @@ import {
     FlatList,
     useWindowDimensions,
 } from "react-native";
+import { useRouter } from "expo-router";
 import TextDefault from "@/components/core/text-core";
 import { UserProfile, Review } from "@/lib/types";
 import { Tabs } from "react-native-collapsible-tab-view";
@@ -19,8 +20,11 @@ import * as Linking from "expo-linking";
 import RatingBarChart from "@/components/profile/about/ratings-chart";
 
 import { SimpleGrid } from "react-native-super-grid";
+import { SquircleView } from "expo-squircle-view";
+
 
 export default function AboutRoute({ data }: { data: UserProfile }) {
+    const router = useRouter();
     const GAP = 8;
     const COLUMNS = 4; // quantas colunas quer
 
@@ -37,7 +41,9 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
             showsVerticalScrollIndicator={false}
         >
             <View style={styles.scene}>
-                <View style={styles.sec}>
+                <SquircleView style={styles.sec} 
+                        cornerSmoothing={100}
+                        preserveSmoothing={true}>
                     {data.bio && (
                         <View>
                             <TextDefault style={styles.title}>Bio</TextDefault>
@@ -72,7 +78,7 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
                             )}
                         </TextDefault>
                     </View>
-                </View>
+                </SquircleView>
 
                 <RatingBarChart
                     data={data}
@@ -83,7 +89,10 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
                 )}
 
                 {data.albuns.length > 0 && (
-                    <View
+                    <SquircleView
+                    
+                        cornerSmoothing={100}
+                        preserveSmoothing={true}
                         style={[
                             styles.sec,
                             {
@@ -102,25 +111,35 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
                             itemDimension={70}
                             data={data.albuns}
                             renderItem={({ item }) => (
-                                <Image
+                                <Pressable
+                                    onPress={() => {
+                                        router.push({
+                                            pathname: "/album/[id]",
+                                            params: { id: item.id },
+                                        });
+                                    }
+                                }>
+                                    <Image
                                     source={{ uri: item.src }}
                                     style={{
                                         width: "100%",
-                                        // height: 80,
                                         aspectRatio: 1,
                                         flex: 1,
                                         borderRadius: 8,
                                     }}
                                 />
+                                </Pressable>
                             )}
                             style={{ padding: 0,  }}
                             listKey="albuns"
                         />
-                    </View>
+                    </SquircleView>
                 )}
 
                 {data.artists.length > 0 && (
-                    <View
+                    <SquircleView
+                        cornerSmoothing={100}
+                        preserveSmoothing={true}
                         style={[
                             styles.sec,
                             {
@@ -139,48 +158,71 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
                             itemDimension={70}
                             data={data.artists}
                             renderItem={({ item }) => (
-                                <Image
+                                <Pressable
+                                    onPress={() => {
+                                        router.push({
+                                            pathname: "/artist/[id]",
+                                            params: { id: item.id },
+                                        });
+                                    }
+                                }>
+                                    <Image
                                     source={{ uri: item.src }}
                                     style={{
                                         width: "100%",
-                                        // height: 80,
                                         aspectRatio: 1,
                                         flex: 1,
                                         borderRadius: 999,
                                     }}
                                 />
+                                </Pressable>
                             )}
                             style={{ padding: 0 }}
                             listKey="artists"
                         />
-                    </View>
+                    </SquircleView>
                 )}
 
                 {data.lastfm_username && (
-                    <Pressable
+                    <SquircleView 
+                        cornerSmoothing={100}
+                        preserveSmoothing={true}
                         style={[
-                            styles.sec,
                             {
                                 flexDirection: "row",
                                 alignItems: "center",
                                 justifyContent: "space-between",
                             },
                         ]}
-                        onPress={() => {
-                            Linking.openURL(
-                                `https://last.fm/user/${data.lastfm_username}`,
-                            );
-                        }}
                     >
-                        <FontAwesome5 name="lastfm" size={24} color="#eee" />
-                        <TextDefault style={styles.textDefault}>
-                            {data.lastfm_username}
-                        </TextDefault>
-                        <ArrowRightUpIcon size={18} color="#eee" />
-                    </Pressable>
+                        <Pressable
+                            style={[
+                            styles.sec,
+                                {
+                                    flexDirection: "row",
+                                    alignItems: "center",
+                                    justifyContent: "space-between",
+                                    width: "100%",
+                                },
+                            ]}
+                            onPress={() => {
+                                Linking.openURL(
+                                    `https://last.fm/user/${data.lastfm_username}`,
+                                );
+                            }}
+                        >
+                            <FontAwesome5 name="lastfm" size={24} color="#eee" />
+                            <TextDefault style={styles.textDefault}>
+                                {data.lastfm_username}
+                            </TextDefault>
+                            <ArrowRightUpIcon size={18} color="#eee" />
+                        </Pressable>
+                    </SquircleView>
                 )}
                 {data.site && (
-                    <Pressable
+                    <SquircleView 
+                        cornerSmoothing={100}
+                        preserveSmoothing={true}
                         style={[
                             styles.sec,
                             {
@@ -189,15 +231,26 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
                                 justifyContent: "space-between",
                             },
                         ]}
-                        onPress={() => {
-                            data.site && Linking.openURL(data.site);
-                        }}
                     >
-                        <TextDefault style={styles.textDefault}>
-                            {data.site}
-                        </TextDefault>
-                        <ArrowRightUpIcon size={18} color="#eee" />
-                    </Pressable>
+                        <Pressable
+                            style={[
+                                {
+                                    flexDirection: "row",
+                                    alignItems: "center",
+                                    justifyContent: "space-between",
+                                    width: "100%",
+                                },
+                            ]}
+                            onPress={() => {
+                                data.site && Linking.openURL(data.site);
+                            }}
+                        >
+                            <TextDefault style={styles.textDefault}>
+                                {data.site}
+                            </TextDefault>
+                            <ArrowRightUpIcon size={18} color="#eee" />
+                        </Pressable>
+                    </SquircleView>
                 )}
             </View>
         </Tabs.ScrollView>

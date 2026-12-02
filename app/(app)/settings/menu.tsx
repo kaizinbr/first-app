@@ -1,44 +1,28 @@
+import BackBtn from "@/components/core/back-btn";
+import StatusBar from "@/components/core/status-bar";
 import Menu from "@/components/settings/menu-main";
 import api from "@/lib/api";
 import { Palette, UserProfile } from "@/lib/types";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { useCurrentUser, useCurrentUserAccount } from "@/lib/queries/current-user-profile";
 
 export default function IndexSettings() {
-    const router = useRouter();
-    const [loading, setLoading] = useState(true);
-    const [profileData, setProfileData] = useState<UserProfile | null>(null);
-    const [userData, setUserData] = useState<any>(null);
-    const [accountData, setAccountData] = useState<any>(null);
-    const [colors, setColors] = useState<Palette | any>(null);
-    const [dominantColor, setDominantColor] = useState<string | null>(null);
-
-    useEffect(() => {
-        const fetchProfileData = async () => {
-            try {
-                const response = await api.get("/me");
-                // console.log("Profile data fetched successfully:", response);
-                setProfileData(response.data);
-                const accountResponse = await api.get("/me/account");
-                setAccountData(accountResponse);
-                setLoading(false);
-            } catch (error) {
-                console.error("Error fetching profile data:", error);
-            }
-        };
-        fetchProfileData();
-    }, []);
+    const { data, isLoading } = useCurrentUser();
+    const { data: accountData, isLoading: isAccountLoading } = useCurrentUserAccount();
 
     return (
         <View style={styles.container}>
-            {loading ? (
+            <StatusBar />
+            <BackBtn />
+            {isLoading || isAccountLoading ? (
                 <View style={styles.overlay}>
                     <ActivityIndicator size="large" color="#8065ef" />
                 </View>
             ) : null}
-            {profileData && accountData && (
-                <Menu data={profileData} accountData={accountData} />
+            {data && accountData && (
+                <Menu data={data} accountData={accountData} />
             )}
         </View>
     );

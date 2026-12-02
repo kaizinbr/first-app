@@ -82,7 +82,7 @@ export default function TabsDynamicLayout() {
                     tabBarBackground: () => (
                         <LinearGradient
                             colors={["#161718", "transparent"]}
-                            locations={[0.4, 0.8]}
+                            locations={[0.2, 0.9]}
                             start={{ x: 0, y: 1 }}
                             end={{ x: 0, y: 0 }}
                             style={{

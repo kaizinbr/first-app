@@ -1,22 +1,21 @@
 import TextDefault from "@/components/core/text-core";
 import api from "@/lib/api";
 import { Palette, UserProfile } from "@/lib/types";
-import { selectBackgroundColor } from "@/lib/util/selectRightColor";
-import { getPalette } from "expo-color-thief-native";
-import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import Animated, {
-    Extrapolation,
-    interpolate,
-    useAnimatedStyle,
-} from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import type { ColorThiefColorData } from "expo-color-thief-native";
 
 import PlayingOnLastFM from "@/components/profile/last-fm-card";
 import ProfileHeaderBG from "@/components/profile/profile-header-bg";
 import { VerifiedCheckIcon } from "@solar-icons/react-native/bold/verified-check";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+    Pressable,
+    StyleSheet,
+    Text,
+    View,
+    ActivityIndicator,
+} from "react-native";
 import ProfileImage from "@/components/profile/profile-image";
 
 import {
@@ -29,6 +28,7 @@ import {
 } from "@/lib/queries/user";
 
 import { authClient } from "@/lib/auth-client";
+import FollowBtn from "@/components/profile/follow.btn";
 
 export default function ProfileHeader({
     data,
@@ -48,38 +48,59 @@ export default function ProfileHeader({
     const [reviewsCount, setReviewsCount] = useState(0);
     const [isFollowing, setIsFollowing] = useState(false);
 
-    const { data: followersData, refetch: refetchFollowers } = useUserFollowers(
-        data.id,
-    );
-    const { data: followingsData, refetch: refetchFollowings } =
-        useUserFollowings(data.id);
-    const { data: reviewCountData, refetch: refetchReviews } =
-        useUserReviewcount(data.id);
-    const { data: followCheckData, refetch: refetchFollowCheck } =
-        useUserFollowCheck(data.id);
-    // console.log("Follow Check Data:", followCheckData);
-    // console.log("Followers Data:", followersData);
-    // console.log("Followings Data:", followingsData);
-    // console.log("Reviews Count Data:", reviewCountData);
+    const {
+        data: followersData,
+        refetch: refetchFollowers,
+        isPending: isFollowerPending,
+    } = useUserFollowers(data.id);
+    const {
+        data: followingsData,
+        refetch: refetchFollowings,
+        isPending: isFollowingsPending,
+    } = useUserFollowings(data.id);
+    const {
+        data: reviewCountData,
+        refetch: refetchReviews,
+        isPending: isReviewsPending,
+    } = useUserReviewcount(data.id);
+    const {
+        data: followCheckData,
+        refetch: refetchFollowCheck,
+        isPending: isFollowCheckPending,
+        isFetching: isFollowCheckFetching,
+    } = useUserFollowCheck(data.id);
+
+    useEffect(() => {
+        const followDoubleCheck = async () => {
+            if (followCheckData) {
+                setIsFollowing(followCheckData.isFollowing);
+            }
+        };
+
+        followDoubleCheck();
+    }, [followCheckData, refetchFollowCheck, isFollowing]);
 
     function handleFollowToggle() {
         // Lógica para seguir ou deixar de seguir o usuário
         if (isFollowing) {
-            const response = api.post(`/users/${data.username}/relation`, {
+            const response = api.post(`/users/${data.id}/relation`, {
                 ACTION: "UNFOLLOW",
             });
             console.log("Deixar de seguir", response);
+            refetchFollowCheck();
         } else {
             // Lógica para seguir
-            const response = api.post(`/users/${data.username}/relation`, {
+            const response = api.post(`/users/${data.id}/relation`, {
                 ACTION: "FOLLOW",
             });
             console.log("Seguir", response);
+            refetchFollowCheck();
         }
 
         // Atualiza os contadores de seguidores e seguindo
         refetchFollowers();
         refetchFollowings();
+        refetchFollowCheck();
 
         setIsFollowing(!isFollowing);
     }
@@ -105,54 +126,77 @@ export default function ProfileHeader({
                         </TextDefault>
                     )}
                 </View>
+
                 <Text style={styles.username}>@{data.username}</Text>
-                <View style={{ flexDirection: "row", gap: 16, marginTop: 12 }}>
-                    <TextDefault style={styles.textDefault}>
-                        {reviewCountData.totalReviews} review
-                        {reviewCountData.totalReviews !== 1 && "s"}
-                    </TextDefault>
-                    <TextDefault style={styles.textDefault}>
-                        {followingsData.followings.length || 0} seguindo
-                    </TextDefault>
-                    <TextDefault style={styles.textDefault}>
-                        {followersData.followers.length || 0} seguidor
-                        {followersData.followers.length !== 1 && "es"}
-                    </TextDefault>
-                </View>
-                {itsUser ? (
-                    <Pressable
-                        style={[
-                            styles.followBtn,
-                            { backgroundColor: "#8065ef" },
-                        ]}
-                        onPress={() => router.push("/edit-profile")}
-                    >
-                        <TextDefault
-                            style={{ color: "#eee", fontWeight: "bold" }}
+                {isFollowerPending ||
+                isFollowingsPending ||
+                isReviewsPending ||
+                isFollowCheckPending ? (
+                    <>
+                        <View
+                            style={{
+                                flexDirection: "row",
+                                gap: 16,
+                                marginTop: 12,
+                            }}
                         >
-                            Editar perfil
-                        </TextDefault>
-                    </Pressable>
+                            <View style={styles.skeletonText} />
+                            <View style={styles.skeletonText} />
+                            <View style={styles.skeletonText} />
+                        </View>
+                        <View style={styles.skeletonBtn}>
+                            <TextDefault
+                                style={{
+                                    color: "#eee",
+                                    fontWeight: "bold",
+                                }}
+                            >
+                                Carregando...
+                            </TextDefault>
+                        </View>
+                    </>
                 ) : (
-                    <Pressable
-                        style={[
-                            styles.followBtn,
-                            {
-                                backgroundColor: followCheckData.isFollowing
-                                    ? "transparent"
-                                    : "#8065ef",
-                            },
-                        ]}
-                        onPress={handleFollowToggle}
-                    >
-                        <TextDefault
-                            style={{ color: "#eee", fontWeight: "bold" }}
+                    <>
+                        <View
+                            style={{
+                                flexDirection: "row",
+                                gap: 16,
+                                marginTop: 12,
+                            }}
                         >
-                            {followCheckData.isFollowing
-                                ? "Seguindo"
-                                : "Seguir"}
-                        </TextDefault>
-                    </Pressable>
+                            <TextDefault style={styles.textDefault}>
+                                {reviewCountData.totalReviews} review
+                                {reviewCountData.totalReviews !== 1 && "s"}
+                            </TextDefault>
+                            <TextDefault style={styles.textDefault}>
+                                {followingsData.followings.length || 0} seguindo
+                            </TextDefault>
+                            <TextDefault style={styles.textDefault}>
+                                {followersData.followers.length || 0} seguidor
+                                {followersData.followers.length !== 1 && "es"}
+                            </TextDefault>
+                        </View>
+                        {itsUser ? (
+                            <Pressable
+                                style={[
+                                    styles.followBtn,
+                                    { backgroundColor: "#8065ef" },
+                                ]}
+                                onPress={() => router.push("/edit-profile")}
+                            >
+                                <TextDefault
+                                    style={{
+                                        color: "#eee",
+                                        fontWeight: "bold",
+                                    }}
+                                >
+                                    Editar perfil
+                                </TextDefault>
+                            </Pressable>
+                        ) : (
+                           <FollowBtn data={data} />
+                        )}
+                    </>
                 )}
 
                 <PlayingOnLastFM data={data} />
@@ -251,5 +295,19 @@ const styles = StyleSheet.create({
     lastUsername: {
         color: "#eee",
         fontSize: 12,
+    },
+    skeletonText: {
+        width: 64,
+        height: 14,
+        backgroundColor: "#333",
+        borderRadius: 4,
+    },
+    skeletonBtn: {
+        marginTop: 16,
+        paddingHorizontal: 24,
+        paddingVertical: 12,
+        borderRadius: 9999,
+        borderWidth: 1,
+        backgroundColor: "#8065ef",
     },
 });

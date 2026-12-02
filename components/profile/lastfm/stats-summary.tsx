@@ -1,5 +1,6 @@
 import { View, StyleSheet } from "react-native";
 import TextDefault from "@/components/core/text-core";
+import { SquircleView } from "expo-squircle-view";
 
 function Stat({ value, label }: { value: number | undefined; label: string }) {
     return (
@@ -30,7 +31,9 @@ export default function StatsSummary({
     isPlaceholderData: boolean;
 }) {
     return (
-        <View
+        <SquircleView
+            cornerSmoothing={100}
+            preserveSmoothing={true}
             style={{
                 backgroundColor: "#212223",
                 padding: 16,
@@ -48,7 +51,7 @@ export default function StatsSummary({
             <Stat value={albums} label="álbuns" />
             <View style={styles.divider} />
             <Stat value={tracks} label="músicas" />
-        </View>
+        </SquircleView>
     );
 }
 

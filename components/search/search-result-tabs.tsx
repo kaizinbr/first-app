@@ -101,15 +101,6 @@ export default function SearchTabs({ results, setType, type, loading }: Props) {
                 keyExtractor={(item: any) => item.id}
                 showsVerticalScrollIndicator={false}
                 style={{ width: "100%", paddingHorizontal: 0, height: "100%" }}
-                ItemSeparatorComponent={() => (
-                    <View
-                        style={{
-                            height: 0.5,
-                            backgroundColor: "#3d3d3d",
-                            // marginVertical: 10,
-                        }}
-                    />
-                )}
                 renderItem={({ item }) => (
                     <ItemRenderer type={route.key} item={item} />
                 )}

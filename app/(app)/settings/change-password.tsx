@@ -1,4 +1,4 @@
-import Password from "@/components/settings/change-password";
+import ChangePasswordComp from "@/components/settings/change-password";
 import api from "@/lib/api";
 import { Palette, UserProfile } from "@/lib/types";
 import { useRouter } from "expo-router";
@@ -10,41 +10,18 @@ import {
     StyleSheet,
     View,
 } from "react-native";
+import {
+    useCurrentUser,
+    useCurrentUserAccount,
+    useCurrentUserExtra,
+} from "@/lib/queries/current-user-profile";
 
-export default function PasswordSettings() {
-    const router = useRouter();
-    const [loading, setLoading] = useState(true);
-    const [profileData, setProfileData] = useState<UserProfile | null>(null);
-    const [userData, setUserData] = useState<any>(null);
-    const [accountData, setAccountData] = useState<any>(null);
-    const [colors, setColors] = useState<Palette | any>(null);
-    const [dominantColor, setDominantColor] = useState<string | null>(null);
-
-    useEffect(() => {
-        const fetchProfileData = async () => {
-            try {
-                const response = await api.get("/me");
-                setProfileData(response.data);
-
-                const userResponse = await api.get("/me/user");
-                // console.log("User data fetched successfully:", userResponse);
-                setUserData(userResponse);
-
-                const accountResponse = await api.get("/me/account");
-                console.log(
-                    "Account data fetched successfully:",
-                    accountResponse,
-                );
-                setAccountData(accountResponse);
-
-                setLoading(false);
-            } catch (error) {
-                console.error("Error fetching profile data:", error);
-                setLoading(false);
-            }
-        };
-        fetchProfileData();
-    }, []);
+export default function ChangePassword() {
+    const { data, isLoading } = useCurrentUser();
+    const { data: accountData, isLoading: isAccountLoading } =
+        useCurrentUserAccount();
+    const { data: extraData, isLoading: isExtraLoading } =
+        useCurrentUserExtra();
 
     return (
         <KeyboardAvoidingView
@@ -52,15 +29,15 @@ export default function PasswordSettings() {
             behavior={Platform.OS === "ios" ? "padding" : "height"}
         >
             <View style={styles.container}>
-                {loading ? (
+                {isLoading || isAccountLoading || isExtraLoading ? (
                     <View style={styles.overlay}>
                         <ActivityIndicator size="large" color="#8065ef" />
                     </View>
                 ) : null}
-                {profileData && userData && accountData && (
-                    <Password
-                        data={profileData}
-                        userData={userData}
+                {data && extraData && accountData && (
+                    <ChangePasswordComp
+                        data={data}
+                        userData={extraData}
                         accountData={accountData}
                     />
                 )}

@@ -5,20 +5,13 @@ export function lightenColor(color: string, amount: number) {
     return chroma(color).brighten(amount).hex();
 }
 
-export function darkenColor(color: string, amount: number) {
-    // console.log("Darkening color:", color, "by amount:", chroma(color).luminance());
-
-    
-    if (chroma(color).luminance() < 0.3) {
+export function darkenColor(color: string, amount: number, forceDarken: boolean = false) {    
+    if (chroma(color).luminance() < 0.3 && !forceDarken) {
         return color;
     }
-
-
     if (chroma(color).luminance() > 0.5) {
         color = chroma(color).darken(1.5).hex();
     }
-
-
     return chroma(color).darken(amount).hex();
 }
 

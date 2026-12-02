@@ -1,6 +1,7 @@
 import { Modal, View, Text, Pressable, StyleSheet } from "react-native";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator } from "react-native";
+import { SquircleView } from "expo-squircle-view";
 
 interface ConfirmModalProps {
     visible: boolean;
@@ -24,7 +25,11 @@ export default function ConfirmModal({
     onCancel,
 }: ConfirmModalProps) {
     const [loading, setLoading] = useState(false);
-    
+
+    useEffect(() => {
+        if (!visible) setLoading(false);
+    }, [visible]);
+
     return (
         <Modal
             visible={visible}
@@ -33,53 +38,68 @@ export default function ConfirmModal({
             statusBarTranslucent
             onRequestClose={onCancel}
         >
-            {/* Overlay escuro — toque fora fecha */}
             <Pressable style={styles.overlay} onPress={onCancel}>
-                {/* Para o toque no card não fechar */}
-                <Pressable
-                    style={styles.card}
-                    onPress={(e) => e.stopPropagation()}
+                <SquircleView
+                    cornerSmoothing={100}
+                    preserveSmoothing={true}
+                    style={{
+                        width: "100%",
+                        overflow: "hidden",
+                        borderRadius: 18,
+                    }}
                 >
-                    <Text style={styles.title}>{title}</Text>
+                    <Pressable
+                        style={styles.card}
+                        onPress={(e) => e.stopPropagation()}
+                    >
+                        <Text style={styles.title}>{title}</Text>
 
-                    {message && <Text style={styles.message}>{message}</Text>}
+                        {message && (
+                            <Text style={styles.message}>{message}</Text>
+                        )}
 
-                    <View style={styles.actions}>
-                        <Pressable
-                            style={[styles.btn, styles.cancelBtn]}
-                            onPress={onCancel}
-                        >
-                            <Text style={styles.cancelText}>{cancelLabel}</Text>
-                        </Pressable>
-
-                        <Pressable
-                            style={[
-                                styles.btn,
-                                styles.confirmBtn,
-                                confirmDestructive && styles.destructiveBtn,
-                            ]}
-                            onPress={() => {
-                                setLoading(true);
-                                onConfirm();
-                            }}
-                            disabled={loading}
-                        >
-                            {loading ? (
-                                <ActivityIndicator size="small" color="#fff" />
-                            ) : (
-                                <Text
-                                    style={[
-                                        styles.confirmText,
-                                        confirmDestructive &&
-                                            styles.destructiveText,
-                                    ]}
-                                >
-                                    {confirmLabel}
+                        <View style={styles.actions}>
+                            <Pressable
+                                style={[styles.btn, styles.cancelBtn]}
+                                onPress={onCancel}
+                            >
+                                <Text style={styles.cancelText}>
+                                    {cancelLabel}
                                 </Text>
-                            )}
-                        </Pressable>
-                    </View>
-                </Pressable>
+                            </Pressable>
+
+                            <Pressable
+                                style={[
+                                    styles.btn,
+                                    styles.confirmBtn,
+                                    confirmDestructive && styles.destructiveBtn,
+                                ]}
+                                onPress={() => {
+                                    setLoading(true);
+                                    onConfirm();
+                                }}
+                                disabled={loading}
+                            >
+                                {loading ? (
+                                    <ActivityIndicator
+                                        size="small"
+                                        color="#fff"
+                                    />
+                                ) : (
+                                    <Text
+                                        style={[
+                                            styles.confirmText,
+                                            confirmDestructive &&
+                                                styles.destructiveText,
+                                        ]}
+                                    >
+                                        {confirmLabel}
+                                    </Text>
+                                )}
+                            </Pressable>
+                        </View>
+                    </Pressable>
+                </SquircleView>
             </Pressable>
         </Modal>
     );
@@ -96,7 +116,6 @@ const styles = StyleSheet.create({
     card: {
         width: "100%",
         backgroundColor: "#222",
-        borderRadius: 16,
         padding: 24,
         gap: 12,
     },

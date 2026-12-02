@@ -8,8 +8,9 @@ import {
     View
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
+import { SquircleView } from "expo-squircle-view";
 import TextDefault from "@/components/core/text-core";
+import BackBtn from "@/components/core/back-btn";
 
 export default function Account({
     data,
@@ -27,14 +28,9 @@ export default function Account({
 
     return (
         <View style={[styles.container, { paddingTop: FIXED_BAR_HEIGHT }]}>
-            <Pressable
-                onPress={() => router.back()}
-                style={[styles.backButton, { top: insets.top + 4 }]}
-            >
-                <AltArrowLeftIcon size={32} color="#eee" />
-            </Pressable>
+            <BackBtn />
 
-            <View style={styles.section}>
+            <SquircleView cornerSmoothing={100} preserveSmoothing={true} style={styles.section}>
                 <View style={styles.button}>
                     <AvatarNoPress data={data} size={48} />
                     <View style={{ flex: 1 }}>
@@ -50,8 +46,8 @@ export default function Account({
                         </TextDefault>
                     </View>
                 </View>
-            </View>
-            <View style={[styles.section, { padding: 16 }]}>
+            </SquircleView>
+            <SquircleView cornerSmoothing={100} preserveSmoothing={true} style={[styles.section, { padding: 16 }]}>
                 <TextDefault style={[styles.textDefault, styles.title]}>
                     ID de usuário
                 </TextDefault>
@@ -110,7 +106,7 @@ export default function Account({
                         year: "numeric",
                     })}
                 </TextDefault>
-            </View>
+            </SquircleView>
         </View>
     );
 }
@@ -135,7 +131,7 @@ const styles = StyleSheet.create({
     section: {
         backgroundColor: "#212223",
         padding: 0,
-        borderRadius: 12,
+        borderRadius: 18,
         overflow: "hidden",
     },
     button: {

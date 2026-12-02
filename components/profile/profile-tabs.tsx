@@ -51,24 +51,31 @@ export default function ProfileTabs({
 
     const { refetch } = useUser(data.id);
     const { refetch: refetchCurrentUser } = useCurrentUser();
-    const {  refetch: refetchFollowers } =
-        useUserFollowers(data.id);
-    const { refetch: refetchFollowings } =
-        useUserFollowings(data.id);
+    const { refetch: refetchFollowers } = useUserFollowers(data.id);
+    const { refetch: refetchFollowings } = useUserFollowings(data.id);
     const { refetch: refetchWishlist } = useUserWishlist(data.id);
     const { refetch: refetchLastfm } = useLastfm(data.id);
-    const { refetch: refetchLastfmTopArtists } = useLastfmTop(data.id, "artists", { period: "1month" });
-    const { refetch: refetchLastfmTopAlbums } = useLastfmTop(data.id, "albums", { period: "1month" });
-    const { refetch: refetchLastfmTopTracks } = useLastfmTop(data.id, "tracks", { period: "1month" });
+    const { refetch: refetchLastfmTopArtists } = useLastfmTop(
+        data.id,
+        "artists",
+        { period: "1month" },
+    );
+    const { refetch: refetchLastfmTopAlbums } = useLastfmTop(
+        data.id,
+        "albums",
+        { period: "1month" },
+    );
+    const { refetch: refetchLastfmTopTracks } = useLastfmTop(
+        data.id,
+        "tracks",
+        { period: "1month" },
+    );
     const { refetch: refetchLastfmGenres } = useLastfmGenres(data.id, {
         period: "1month",
     });
     const { refetch: refetchLastfmSummary } = useLastfmSummary(data.id, {
         period: "1month",
     });
-
-
-
 
     const { data: palette } = usePalette(data?.avatar_url, {
         quality: 10,

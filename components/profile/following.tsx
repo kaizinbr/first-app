@@ -10,9 +10,7 @@ import UserCards from "@/components/core/user-cards";
 import { useUserFollowings } from "@/lib/queries/user";
 
 export default function FollowingRoute({ data }: { data: UserProfile }) {
-    const { data: userFollowingsData, isLoading } = useUserFollowings(
-        data.id,
-    );
+    const { data: userFollowingsData, isLoading } = useUserFollowings(data.id);
 
     return (
         <Tabs.FlatList
@@ -24,7 +22,6 @@ export default function FollowingRoute({ data }: { data: UserProfile }) {
                 avatar_url: string;
             }) => item.id.toString()}
             renderItem={({ item }) => <UserCards data={item} />}
-            ItemSeparatorComponent={ItemSeparator}
             ListEmptyComponent={
                 isLoading ? (
                     <ActivityIndicator
@@ -46,9 +43,7 @@ export default function FollowingRoute({ data }: { data: UserProfile }) {
                 )
             }
             contentContainerStyle={{
-                // flexGrow: 1,
                 width: "100%",
-                // paddingTop: 474,
                 paddingBottom: 80,
             }}
             showsVerticalScrollIndicator={false}

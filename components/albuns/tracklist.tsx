@@ -17,27 +17,28 @@ export default function Tracklist({ albumTracks }: { albumTracks: Track[] }) {
     return (
         <View style={[styles.container]}>
             <View style={{ marginTop: 24 }}>
-                <View
-            style={
-                styles.trackRow}
-        >
-            <View style={styles.numberColumn}>
-                <TextDefault style={styles.listHeaderText}>#</TextDefault>
-            </View>
+                <View style={styles.trackRow}>
+                    <View style={styles.numberColumn}>
+                        <TextDefault style={styles.listHeaderText}>
+                            #
+                        </TextDefault>
+                    </View>
 
-            <View style={styles.infoColumn}>
-                    <TextDefault style={styles.listHeaderText} numberOfLines={1}>
-                    
-                        Título
-                    </TextDefault>
-            </View>
+                    <View style={styles.infoColumn}>
+                        <TextDefault
+                            style={styles.listHeaderText}
+                            numberOfLines={1}
+                        >
+                            Título
+                        </TextDefault>
+                    </View>
 
-            <View style={styles.actionColumn}>
-                <TextDefault style={styles.listHeaderText}>
-                    Tempo
-                </TextDefault>
-            </View>
-        </View>
+                    <View style={styles.actionColumn}>
+                        <TextDefault style={styles.listHeaderText}>
+                            Tempo
+                        </TextDefault>
+                    </View>
+                </View>
                 {albumTracks.map((track) => (
                     <TrackItem
                         key={track.id}
@@ -91,7 +92,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
         paddingVertical: 12, // Espaçamento entre as linhas
         width: "100%",
-        borderBottomWidth: .5,
+        borderBottomWidth: 0.5,
         borderBottomColor: "rgba(255,255,255,0.05)",
     },
     numberColumn: {
