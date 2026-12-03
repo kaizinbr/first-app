@@ -34,7 +34,7 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
         <Tabs.ScrollView
             contentContainerStyle={{
                 width: "100%",
-                padding: 16,
+                paddingHorizontal: 16,
                 paddingBottom: 80,
                 // paddingTop: 448,
             }}
@@ -260,7 +260,6 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
 const styles = StyleSheet.create({
     scene: {
         flex: 1,
-        paddingTop: 16,
         gap: 16,
         width: "100%",
     },

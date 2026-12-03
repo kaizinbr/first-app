@@ -10,19 +10,19 @@ import {
 
 import { SquircleView } from "expo-squircle-view";
 
-type ButtonProps = PressableProps & {
-    children: string;
-    route?: Href;
-    loading?: boolean;
-};
-
 export default function Button({
     children,
     route,
     style,
     loading,
+    type,
     ...props
-}: ButtonProps) {
+}: PressableProps & {
+    children: string;
+    route?: Href;
+    loading?: boolean;
+    type?: "back";
+}) {
     const router = useRouter();
 
     const handlePress = () => {
@@ -42,6 +42,12 @@ export default function Button({
                     styles.button,
                     state.pressed && styles.pressed,
                     typeof style === "function" ? style(state) : style,
+                    type === "back" && {
+                        backgroundColor: "transparent",
+                        borderWidth: 1,
+                        borderColor: "#8065ef",
+                        borderRadius: 16,
+                    },
                 ]}
                 onPress={handlePress}
                 disabled={loading}
@@ -63,8 +69,8 @@ const styles = StyleSheet.create({
         padding: 16,
         width: "100%",
         alignItems: "center",
+        cursor: "pointer",
     },
-
     buttonWrap: {
         backgroundColor: "transparent",
         borderRadius: 16,

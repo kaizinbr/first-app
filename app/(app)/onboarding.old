@@ -28,8 +28,8 @@ import { selectRightColor } from "@/lib/util/selectRightColor";
 
 import uploadImageToVercel from "@/lib/util/uploadImage";
 
-const blurhash =
-    "|rF?hV%2WCj[ayj[a|j[az_NaeWBj@ayfRayfQfQM{M|azj[azf6fQfQfQIpWXofj[ayj[j[fQayWCoeoeaya}j[ayfQa{oLj?j[WVj[ayayj[fQoff7azayj[ayj[j[ayofayayayj[fQj[ayayj[ayfjj[j[ayjuayj[";
+import { useCurrentUser } from "@/lib/queries/current-user-profile";
+
 
 const USERNAME_MAX_LENGTH = 20;
 const USERNAME_ALLOWED_REGEX = /^[a-zA-Z0-9._]+$/;
@@ -251,6 +251,8 @@ export default function Onboarding() {
         }
     };
 
+    const { refetch: refetchCurrentUser } = useCurrentUser();
+
     const saveProfile = async () => {
         try {
             // setIsLoading(true);
@@ -268,6 +270,11 @@ export default function Onboarding() {
             });
 
             if (response.data) {
+
+
+                await refetchCurrentUser(); // Atualiza os dados do usuário no cache
+
+
                 // console.log("Profile updated successfully:", response);
                 Alert.alert(
                     "Perfil atualizado",

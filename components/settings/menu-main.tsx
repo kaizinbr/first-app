@@ -1,6 +1,6 @@
 import ConfirmModal from "@/components/core/confirm-modal";
 import * as React from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View, ActivityIndicator } from "react-native";
 import { SquircleView } from "expo-squircle-view";
 import { AvatarNoPress } from "@/components/core/avatar";
 
@@ -23,29 +23,42 @@ import { authClient } from "@/lib/auth-client";
 
 import TextDefault from "@/components/core/text-core";
 
+import { Image } from "expo-image";
+import { limparCache } from "@/lib/cache";
+import { DraftStorage } from "@/store/reviewSessionStore";
+
+import { useCurrentUser } from "@/lib/queries/current-user-profile";
+
 export default function Menu({
     data,
-    accountData,
 }: {
     data: UserProfile;
-    accountData: any;
 }) {
     const router = useRouter();
     const insets = useSafeAreaInsets();
+
+    async function clearImages() {
+        await Image.clearDiskCache();
+        await Image.clearMemoryCache();
+    }
 
     const FIXED_BAR_HEIGHT = insets.top + 50;
 
     const [showDeleteModal, setShowDeleteModal] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
+
     const handleLogOut = async () => {
         try {
             setIsLoading(true);
-            // await api.delete(`/reviews/${reviewData.id}`, {
-            //     method: "DELETE",
-            // });
+
+            await DraftStorage.deleteAll();
+            await limparCache();
+            await clearImages();
             await authClient.signOut();
+
             router.back();
             setIsLoading(false);
+            
         } catch (error) {
             console.error("Error logging out:", error);
         }
@@ -292,6 +305,12 @@ export default function Menu({
                 </Pressable>
             </SquircleView>
 
+            {/* {isLoading && (
+                <View style={styles.overlay}>
+                    <ActivityIndicator size="large" color="#8065ef" />
+                </View>
+            )} */}
+
             <ConfirmModal
                 visible={showDeleteModal}
                 title="Sair da conta"
@@ -352,5 +371,16 @@ const styles = StyleSheet.create({
         height: 40,
         justifyContent: "center",
         // backgroundColor: "rgba(255,255,255,0.05)",
+    },
+    overlay: {
+        justifyContent: "center",
+        alignItems: "center",
+        position: "absolute",
+        backgroundColor: "#161718",
+        zIndex: 1000,
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
     },
 });

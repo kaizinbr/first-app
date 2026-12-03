@@ -45,7 +45,7 @@ export default function PostsRoute({ data }: { data: UserProfile }) {
             style={styles.container}
             contentContainerStyle={{
                 paddingBottom: 80,
-                // flexGrow: 1,
+                // paddingTop: 12,
                 width: "100%",
                 flexDirection: type === "grid" ? "row" : "column",
                 flexWrap: type === "grid" ? "wrap" : "nowrap",

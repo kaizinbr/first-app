@@ -26,6 +26,8 @@ export const persister = createAsyncStoragePersister({
 });
 
 export async function limparCache() {
+    await queryClient.cancelQueries();
     queryClient.clear();
     await persister.removeClient();
+    storage.clearAll();
 }

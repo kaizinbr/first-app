@@ -70,6 +70,11 @@ export const DraftStorage = {
             })
             .filter(Boolean) as ReviewDraft[];
     },
+
+    deleteAll: () => {
+        const keys = mmkv.getAllKeys().filter((k) => k.startsWith("draft_"));
+        keys.forEach((k) => mmkv.remove(k));
+    },
 };
 
 type ReviewSessionState = {

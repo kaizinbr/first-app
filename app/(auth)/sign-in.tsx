@@ -44,7 +44,7 @@ export default function Index() {
 
         console.log("Sign Up response:", response);
 
-        if (response.data!.success) {
+        if (response.data!) {
             router.push({
                 pathname: "/(auth)/verify-token/[email]",
                 params: { email },

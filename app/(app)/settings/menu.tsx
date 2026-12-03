@@ -1,16 +1,15 @@
 import BackBtn from "@/components/core/back-btn";
 import StatusBar from "@/components/core/status-bar";
 import Menu from "@/components/settings/menu-main";
-import api from "@/lib/api";
-import { Palette, UserProfile } from "@/lib/types";
-import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useCurrentUser, useCurrentUserAccount } from "@/lib/queries/current-user-profile";
 
 export default function IndexSettings() {
     const { data, isLoading } = useCurrentUser();
     const { data: accountData, isLoading: isAccountLoading } = useCurrentUserAccount();
+
+    console.log("accountData", accountData);
+    console.log("data", data);
 
     return (
         <View style={styles.container}>
@@ -21,8 +20,8 @@ export default function IndexSettings() {
                     <ActivityIndicator size="large" color="#8065ef" />
                 </View>
             ) : null}
-            {data && accountData && (
-                <Menu data={data} accountData={accountData} />
+            {data && (
+                <Menu data={data} />
             )}
         </View>
     );

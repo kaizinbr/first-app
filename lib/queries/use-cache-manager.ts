@@ -4,7 +4,6 @@ import { persister, storage } from "@/lib/cache";
 
 export type CacheGroup = { key: string; queries: number; bytes: number };
 
-
 export function useCacheManager() {
     const queryClient = useQueryClient();
     const [groups, setGroups] = useState<CacheGroup[]>([]);
@@ -24,7 +23,6 @@ export function useCacheManager() {
         setDiskBytes(storage.byteSize);
     }, [queryClient]);
 
-
     const clear = useCallback(
         (queryKey?: QueryKey) => {
             queryClient.removeQueries({ queryKey, type: "inactive" });
@@ -42,4 +40,14 @@ export function useCacheManager() {
     }, [clear, measure]);
 
     return { groups, diskBytes, measure, clear, clearAll };
+}
+
+export async function limparCache() {
+    const queryClient = useQueryClient();
+
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await persister.removeClient();
+    
+    storage.clearAll();
 }
