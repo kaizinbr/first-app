@@ -77,6 +77,7 @@ const styles = StyleSheet.create({
     card: {
         // backgroundColor: "#1e1e1e",
         borderRadius: 18,
+        overflow: "hidden"
     },
     header: {
         flexDirection: "row",
@@ -117,7 +118,6 @@ const styles = StyleSheet.create({
         padding: 4,
     },
     gradient: {
-        borderRadius: 18,
         padding: 16,
         gap: 12,
     },
