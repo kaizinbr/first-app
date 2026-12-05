@@ -59,15 +59,19 @@ import usePalette from "@/lib/util/usePalette";
 import { darkenColor } from "@/lib/util/workWithColors";
 import { useReview } from "@/lib/queries/review";
 
+import { useBottomTabBarHeight } from "expo-router/build/layouts/TabsClient.js";
+import { TabOverlay } from "@/components/core/tab-overlay";
+
 export default function ReviewAlbumScreen({
     reviewData,
 }: {
     reviewData: ReviewWithAlbum;
 }) {
-    // console.log(reviewData);
     const { data, refetch, isError } = useReview(reviewData.id as string);
     const { data: session } = authClient.useSession();
     const { data: palette } = usePalette(reviewData?.album.images[0].url);
+
+    const tabBarHeight = useBottomTabBarHeight();
 
     const mainColor = palette
         ? selectBackgroundColor(palette).background
@@ -290,10 +294,15 @@ export default function ReviewAlbumScreen({
                     <View style={{ height: 164 }} />
                 </Animated.ScrollView>
 
-                <CommentInput
-                    reviewId={reviewData.id}
-                    onCommentPosted={refreshComments}
-                />
+                <TabOverlay>
+                    {tabBarHeight && (
+                        <CommentInput
+                            reviewId={reviewData.id}
+                            onCommentPosted={refreshComments}
+                            tabBarHeight={tabBarHeight}
+                        />
+                    )}
+                </TabOverlay>
 
                 <BottomSheetModal
                     ref={bottomSheetRef}
@@ -301,7 +310,10 @@ export default function ReviewAlbumScreen({
                     snapPoints={snapPoints}
                     enablePanDownToClose
                     topInset={insets.top}
-                backgroundStyle={{ backgroundColor: "#161718", borderRadius: 32 }}
+                    backgroundStyle={{
+                        backgroundColor: "#161718",
+                        borderRadius: 32,
+                    }}
                     handleIndicatorStyle={{ backgroundColor: "#555" }}
                     enableDynamicSizing={true}
                     maxDynamicContentSize={500}
@@ -426,8 +438,7 @@ export default function ReviewAlbumScreen({
                                         pathname:
                                             "/(app)/(tabs)/(ahome)/user/[id]",
                                         params: {
-                                            id:
-                                                reviewData.Profile.id,
+                                            id: reviewData.Profile.id,
                                         },
                                     });
                                     dismiss();

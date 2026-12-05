@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SquircleView } from "expo-squircle-view";
 import TextDefault from "@/components/core/text-core";
 import BackBtn from "@/components/core/back-btn";
+import StatusBar from "@/components/core/status-bar";
 
 export default function Account({
     data,
@@ -29,6 +30,7 @@ export default function Account({
     return (
         <View style={[styles.container, { paddingTop: FIXED_BAR_HEIGHT }]}>
             <BackBtn />
+            <StatusBar />
 
             <SquircleView cornerSmoothing={100} preserveSmoothing={true} style={styles.section}>
                 <View style={styles.button}>

@@ -23,8 +23,7 @@ export default function FollowersRoute({ data }: { data: UserProfile }) {
                 name: string;
                 avatar_url: string;
             }) => item.id.toString()} // Como ele identifica cada item único
-            renderItem={({ item }) => <UserCards data={item} />} // A função que desenha o card
-            ItemSeparatorComponent={ItemSeparator}
+            renderItem={({ item }) => <UserCards data={item} />} 
             ListEmptyComponent={
                 isLoading ? (
                     <ActivityIndicator

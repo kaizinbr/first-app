@@ -1,11 +1,8 @@
 import TextDefault from "@/components/core/text-core";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { StyleSheet, View, RefreshControl, Platform } from "react-native";
 import { Pressable } from "react-native-gesture-handler";
 import Animated, {
-    Extrapolation,
-    interpolate,
     useAnimatedScrollHandler,
     useAnimatedStyle,
     useSharedValue,
@@ -16,25 +13,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ColorThiefColorData } from "expo-color-thief-native";
 
-import {
-    selectBackgroundColor,
-    selectAlbumColor,
-} from "@/lib/util/selectRightColor";
-import { AltArrowLeftIcon } from "@solar-icons/react-native/linear/alt-arrow-left";
+import { selectAlbumColor } from "@/lib/util/selectRightColor";
 import AlbumData, { AlbumExtraData } from "@/components/albuns/data";
-import FavoriteAlbumBtn from "@/components/albuns/favorite-album-btn";
 import AlbumHeader from "@/components/albuns/header";
 import Tracklist from "@/components/albuns/tracklist";
 import WishlistAlbumBtn from "@/components/albuns/wishlist-album-btn";
 import FixedHeader from "@/components/core/fixed-header";
 import { Album, UserProfile } from "@/lib/types";
-import {
-    darkenColor,
-    lightenColor,
-    saturateColor,
-} from "@/lib/util/workWithColors";
 import MoreFromArtist from "@/components/albuns/aditionals/more-from-artist";
 import { useAlbum } from "@/lib/queries/album";
+
+import { TabOverlay } from "@/components/core/tab-overlay";
 
 import { useBottomTabBarHeight } from "expo-router/build/layouts/TabsClient.js";
 
@@ -83,51 +72,54 @@ export default function AlbumScreen({
                 type="album"
             />
 
-            <Animated.View
-                style={[
-                    animatedStyle,
-                    {
-                        position: "absolute",
-                        left: 16,
-                        right: 70,
-                        bottom: tabBarHeight + 16,
-                        zIndex: 9999,
-                        height: 46,
-                    },
-                ]}
-            >
-                <Pressable
-                    onPressIn={() => {
-                        scale.value = withSpring(0.96);
-                    }}
-                    onPressOut={() => {
-                        scale.value = withSpring(1);
-                    }}
-                    onPress={() =>
-                        router.push({
-                            pathname: `/(app)/create/review/tracks/[id]`,
-                            params: { id: albumData.id },
-                        })
-                    }
-                    style={styles.reviewButton}
+            <TabOverlay>
+                <Animated.View
+                    style={[
+                        animatedStyle,
+                        {
+                            position: "absolute",
+                            left: 16,
+                            right: 70,
+                            bottom: tabBarHeight + 8,
+                            zIndex: 9999,
+                            height: 46,
+                        },
+                    ]}
                 >
-                    <TextDefault
-                        style={{
-                            color: "#eee",
-                            fontSize: 16,
-                            fontWeight: "bold",
+                    <Pressable
+                        onPressIn={() => {
+                            scale.value = withSpring(0.96);
                         }}
+                        onPressOut={() => {
+                            scale.value = withSpring(1);
+                        }}
+                        onPress={() =>
+                            router.push({
+                                pathname: `/(app)/create/review/tracks/[id]`,
+                                params: { id: albumData.id },
+                            })
+                        }
+                        style={styles.reviewButton}
                     >
-                        Avaliar álbum
-                    </TextDefault>
-                </Pressable>
-            </Animated.View>
+                        <TextDefault
+                            style={{
+                                color: "#eee",
+                                fontSize: 16,
+                                fontWeight: "bold",
+                            }}
+                        >
+                            Avaliar álbum
+                        </TextDefault>
+                    </Pressable>
+                </Animated.View>
 
-            <WishlistAlbumBtn
-                albumData={albumData}
-                size={30}
-                mainColor={mainColor}
-            />
+                <WishlistAlbumBtn
+                    albumData={albumData}
+                    size={30}
+                    mainColor={mainColor}
+                    tabBarHeight={tabBarHeight}
+                />
+            </TabOverlay>
 
             <Animated.ScrollView
                 onScroll={onScroll}
@@ -168,7 +160,6 @@ export default function AlbumScreen({
                 <AlbumExtraData data={albumData} />
 
                 <MoreFromArtist data={albumData} />
-
             </Animated.ScrollView>
         </View>
     );

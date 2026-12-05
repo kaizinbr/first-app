@@ -62,7 +62,7 @@ export default function Header({
                     style={contentOpacityStyle}
                     palette={palette}
                 />
-                <Animated.View
+                {/* <Animated.View
                     style={[
                         styles.fixedTopBar,
                         { height: insets.top + 50 },
@@ -155,7 +155,7 @@ export default function Header({
                             </View>
                         )}
                     </View>
-                </Animated.View>
+                </Animated.View> */}
             </Animated.View>
         </>
     );
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
         top: 0,
         left: 0,
         right: 0,
-        zIndex: 99,
+        zIndex: 9999,
     },
     fixedBg: {
         // backgroundColor: "#161718", // Cor da header quando o usuário descer tudo

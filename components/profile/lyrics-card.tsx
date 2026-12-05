@@ -39,35 +39,35 @@ export default function LyricsCard({
                 style={styles.gradient}
             >
                 {setLyrics && (
-                <Pressable
-                    style={styles.closeBtn}
-                    onPress={() => setLyrics(null)}
-                >
-                    <Ionicons name="close-sharp" size={24} color="#eee" />
-                </Pressable>
-            )}
-            <View style={styles.header}>
-                <Image
-                    source={{ uri: saved.albumArt }}
-                    style={styles.albumArt}
-                />
-                <View style={{ flex: 1 }}>
-                    <Text style={styles.trackName} numberOfLines={1}>
-                        {saved.trackName}
-                    </Text>
-                    <Text style={styles.artistName} numberOfLines={1}>
-                        {saved.artistNames}
-                    </Text>
-                </View>
-            </View>
-
-            <View style={styles.linesWrapper}>
-                {selectedLines.map((words, index) => (
-                    <View key={index}>
-                        <Text style={styles.pillText}>{words}</Text>
+                    <Pressable
+                        style={styles.closeBtn}
+                        onPress={() => setLyrics(null)}
+                    >
+                        <Ionicons name="close-sharp" size={24} color="#eee" />
+                    </Pressable>
+                )}
+                <View style={styles.header}>
+                    <Image
+                        source={{ uri: saved.albumArt }}
+                        style={styles.albumArt}
+                    />
+                    <View style={{ flex: 1 }}>
+                        <Text style={styles.trackName} numberOfLines={1}>
+                            {saved.trackName}
+                        </Text>
+                        <Text style={styles.artistName} numberOfLines={1}>
+                            {saved.artistNames}
+                        </Text>
                     </View>
-                ))}
-            </View>
+                </View>
+
+                <View style={styles.linesWrapper}>
+                    {selectedLines.map((words, index) => (
+                        <View key={index}>
+                            <Text style={styles.pillText}>{words}</Text>
+                        </View>
+                    ))}
+                </View>
             </LinearGradient>
         </SquircleView>
     );

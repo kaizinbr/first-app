@@ -1,14 +1,9 @@
 import * as React from "react";
-import {
-    View,
-    StyleSheet,
-    RefreshControl,
-    ScrollView,
-    Platform,
-} from "react-native";
+import { StyleSheet, RefreshControl, ScrollView, Platform } from "react-native";
 import { Tabs } from "react-native-collapsible-tab-view";
-import { UserProfile, Palette } from "@/lib/types";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { UserProfile } from "@/lib/types";
 import PostsRoute from "@/components/profile/posts";
 import Header from "@/components/profile/header";
 import AboutRoute from "@/components/profile/about";
@@ -17,26 +12,10 @@ import FollowersRoute from "@/components/profile/followers";
 import WishlistRoute from "@/components/profile/wishlist";
 import FixedTopBar from "@/components/profile/fixed-top-bar";
 import ProfileTabBar from "@/components/profile/profile-tab-bar";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-import { ColorThiefColorData } from "expo-color-thief-native";
-
-import { useCurrentUser } from "@/lib/queries/current-user-profile";
-import {
-    useUser,
-    useUserWishlist,
-    useUserFollowers,
-    useUserFollowings,
-} from "@/lib/queries/user";
-import { useLastfm } from "@/lib/queries/lastfm";
-import {
-    useLastfmGenres,
-    useLastfmSummary,
-    useLastfmTop,
-} from "@/lib/queries/lastfm-stats";
+import LastFmRoute from "@/components/profile/lastfm/lastfm-page";
 
 import usePalette from "@/lib/util/usePalette";
-import LastFmRoute from "@/components/profile/lastfm/lastfm-page";
+import useProfileRefresh from "@/lib/util/use-profile-refresh";
 
 export default function ProfileTabs({
     data,
@@ -49,55 +28,11 @@ export default function ProfileTabs({
 
     const FIXED_BAR_HEIGHT = insets.top + 50;
 
-    const { refetch } = useUser(data.id);
-    const { refetch: refetchCurrentUser } = useCurrentUser();
-    const { refetch: refetchFollowers } = useUserFollowers(data.id);
-    const { refetch: refetchFollowings } = useUserFollowings(data.id);
-    const { refetch: refetchWishlist } = useUserWishlist(data.id);
-    const { refetch: refetchLastfm } = useLastfm(data.id);
-    const { refetch: refetchLastfmTopArtists } = useLastfmTop(
-        data.id,
-        "artists",
-        { period: "1month" },
-    );
-    const { refetch: refetchLastfmTopAlbums } = useLastfmTop(
-        data.id,
-        "albums",
-        { period: "1month" },
-    );
-    const { refetch: refetchLastfmTopTracks } = useLastfmTop(
-        data.id,
-        "tracks",
-        { period: "1month" },
-    );
-    const { refetch: refetchLastfmGenres } = useLastfmGenres(data.id, {
-        period: "1month",
-    });
-    const { refetch: refetchLastfmSummary } = useLastfmSummary(data.id, {
-        period: "1month",
-    });
+    const { refreshing, onRefresh } = useProfileRefresh(data.id);
 
-    const { data: palette } = usePalette(data?.avatar_url, {
+    const { data: palette } = usePalette(data.avatar_url, {
         quality: 10,
     });
-
-    const [refreshing, setRefreshing] = React.useState(false);
-
-    const onRefresh = React.useCallback(async () => {
-        setRefreshing(true);
-        await refetch();
-        await refetchCurrentUser();
-        await refetchFollowers();
-        await refetchFollowings();
-        await refetchWishlist();
-        await refetchLastfm();
-        await refetchLastfmTopArtists();
-        await refetchLastfmTopAlbums();
-        await refetchLastfmTopTracks();
-        await refetchLastfmGenres();
-        await refetchLastfmSummary();
-        setRefreshing(false);
-    }, [refetch, refetchWishlist]);
 
     const renderHeader = React.useCallback(() => {
         return (
@@ -134,7 +69,15 @@ export default function ProfileTabs({
                 />
             </ScrollView>
         );
-    }, [data.name, FIXED_BAR_HEIGHT, refreshing, onRefresh]);
+    }, [
+        data,
+        palette,
+        itsUser,
+        FIXED_BAR_HEIGHT,
+        refreshing,
+        onRefresh,
+        insets.top,
+    ]);
 
     const renderTabBar = React.useCallback(
         (props: any) => (
@@ -144,7 +87,7 @@ export default function ProfileTabs({
                 palette={palette}
             />
         ),
-        [FIXED_BAR_HEIGHT],
+        [FIXED_BAR_HEIGHT, palette],
     );
 
     return (
@@ -185,6 +128,5 @@ export default function ProfileTabs({
 const styles = StyleSheet.create({
     headerWrapper: {
         width: "100%",
-        // flex: 1,
     },
 });

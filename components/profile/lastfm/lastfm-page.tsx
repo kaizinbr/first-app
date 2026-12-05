@@ -1,25 +1,25 @@
-import { View, StyleSheet, Pressable } from "react-native";
 import TextDefault from "@/components/core/text-core";
-import { UserProfile } from "@/lib/types";
-import { Tabs } from "react-native-collapsible-tab-view";
-import { ArrowRightUpIcon } from "@solar-icons/react-native/linear/arrow-right-up";
-import { Image } from "expo-image";
-import * as Linking from "expo-linking";
-import { useState } from "react";
+import PlayingOnLastFM from "@/components/profile/header/last-fm-card";
+import DateRangePicker from "@/components/profile/lastfm/date-range-picker";
+import GenreList from "@/components/profile/lastfm/genre-list";
+import PeriodChips from "@/components/profile/lastfm/period-chips";
+import StatsSummary from "@/components/profile/lastfm/stats-summary";
+import TopList from "@/components/profile/lastfm/top-list";
+import type { LastfmRange } from "@/lib/lastfm-types";
 import { useLastfm } from "@/lib/queries/lastfm";
 import {
     useLastfmGenres,
     useLastfmSummary,
     useLastfmTop,
 } from "@/lib/queries/lastfm-stats";
-import type { LastfmRange } from "@/lib/lastfm-types";
-import PeriodChips from "@/components/profile/lastfm/period-chips";
-import DateRangePicker from "@/components/profile/lastfm/date-range-picker";
-import StatsSummary from "@/components/profile/lastfm/stats-summary";
-import TopList from "@/components/profile/lastfm/top-list";
-import GenreList from "@/components/profile/lastfm/genre-list";
-import PlayingOnLastFM from "@/components/profile/last-fm-card";
+import { UserProfile } from "@/lib/types";
+import { ArrowRightUpIcon } from "@solar-icons/react-native/linear/arrow-right-up";
+import { Image } from "expo-image";
+import * as Linking from "expo-linking";
 import { SquircleView } from "expo-squircle-view";
+import { useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Tabs } from "react-native-collapsible-tab-view";
 
 export default function LastFmRoute({ data }: { data: UserProfile }) {
     const { data: lastfmData } = useLastfm(data.id);

@@ -41,7 +41,6 @@ interface Suggestion {
     avatar_url: string;
 }
 
-import { useBottomTabBarHeight } from "expo-router/build/layouts/TabsClient.js";
 
 const MENTION_REGEX = /@(\w+)$/;
 
@@ -49,10 +48,12 @@ export function CommentInput({
     reviewId,
     parentId,
     onCommentPosted,
+    tabBarHeight
 }: {
     reviewId: string;
     parentId?: string;
     onCommentPosted?: () => void;
+    tabBarHeight: number;
 }) {
     const ref = useRef<EnrichedMarkdownTextInputInstance>(null);
     const insets = useSafeAreaInsets();
@@ -70,7 +71,6 @@ export function CommentInput({
     const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const keyboardHeight = useSharedValue(0);
-    const tabBarHeight = useBottomTabBarHeight();
 
     useEffect(() => {
         const showSub = Keyboard.addListener("keyboardDidShow", () =>
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
         left: 8,
         right: 8,
         justifyContent: "flex-end",
-        zIndex: 10,
+                            zIndex: 9999,
         backgroundColor: "#212223",
         borderRadius: 18,
         overflow: "hidden",

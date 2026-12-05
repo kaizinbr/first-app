@@ -10,6 +10,8 @@ import TextDefault from "@/components/core/text-core";
 import CacheGroupTitle from "@/components/settings/cache-group-title";
 import { useCacheManager } from "@/lib/queries/use-cache-manager";
 import { formatBytes } from "@/lib/util/format-bytes";
+import StatusBar from "@/components/core/status-bar";
+import BackBtn from "@/components/core/back-btn";
 
 type Target = { type: "group"; key: string } | { type: "images" } | { type: "all" };
 
@@ -82,12 +84,8 @@ export default function CacheScreen() {
 
     return (
         <View style={styles.container}>
-            <Pressable
-                onPress={() => router.back()}
-                style={[styles.backButton, { top: insets.top + 4 }]}
-            >
-                <AltArrowLeftIcon size={32} color="#eee" />
-            </Pressable>
+            <StatusBar />
+            <BackBtn />
 
             <ScrollView
                 contentContainerStyle={{

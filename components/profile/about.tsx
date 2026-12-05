@@ -12,7 +12,7 @@ import { useRouter } from "expo-router";
 import TextDefault from "@/components/core/text-core";
 import { UserProfile, Review } from "@/lib/types";
 import { Tabs } from "react-native-collapsible-tab-view";
-import { ArrowRightUpIcon } from '@solar-icons/react-native/linear/arrow-right-up'
+import { ArrowRightUpIcon } from "@solar-icons/react-native/linear/arrow-right-up";
 import { Image } from "expo-image";
 import LyricsCard from "@/components/profile/lyrics-card";
 import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
@@ -21,7 +21,6 @@ import RatingBarChart from "@/components/profile/about/ratings-chart";
 
 import { SimpleGrid } from "react-native-super-grid";
 import { SquircleView } from "expo-squircle-view";
-
 
 export default function AboutRoute({ data }: { data: UserProfile }) {
     const router = useRouter();
@@ -35,15 +34,17 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
             contentContainerStyle={{
                 width: "100%",
                 paddingHorizontal: 16,
-                paddingBottom: 80,
+                paddingBottom: 96,
                 // paddingTop: 448,
             }}
             showsVerticalScrollIndicator={false}
         >
             <View style={styles.scene}>
-                <SquircleView style={styles.sec} 
-                        cornerSmoothing={100}
-                        preserveSmoothing={true}>
+                <SquircleView
+                    style={styles.sec}
+                    cornerSmoothing={100}
+                    preserveSmoothing={true}
+                >
                     {data.bio && (
                         <View>
                             <TextDefault style={styles.title}>Bio</TextDefault>
@@ -80,9 +81,7 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
                     </View>
                 </SquircleView>
 
-                <RatingBarChart
-                    data={data}
-                />
+                <RatingBarChart data={data} />
 
                 {data.lyrics !== null && (
                     <LyricsCard saved={data.lyrics as any} />
@@ -90,7 +89,6 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
 
                 {data.albuns.length > 0 && (
                     <SquircleView
-                    
                         cornerSmoothing={100}
                         preserveSmoothing={true}
                         style={[
@@ -117,20 +115,20 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
                                             pathname: "/album/[id]",
                                             params: { id: item.id },
                                         });
-                                    }
-                                }>
-                                    <Image
-                                    source={{ uri: item.src }}
-                                    style={{
-                                        width: "100%",
-                                        aspectRatio: 1,
-                                        flex: 1,
-                                        borderRadius: 8,
                                     }}
-                                />
+                                >
+                                    <Image
+                                        source={{ uri: item.src }}
+                                        style={{
+                                            width: "100%",
+                                            aspectRatio: 1,
+                                            flex: 1,
+                                            borderRadius: 8,
+                                        }}
+                                    />
                                 </Pressable>
                             )}
-                            style={{ padding: 0,  }}
+                            style={{ padding: 0 }}
                             listKey="albuns"
                         />
                     </SquircleView>
@@ -164,17 +162,17 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
                                             pathname: "/artist/[id]",
                                             params: { id: item.id },
                                         });
-                                    }
-                                }>
-                                    <Image
-                                    source={{ uri: item.src }}
-                                    style={{
-                                        width: "100%",
-                                        aspectRatio: 1,
-                                        flex: 1,
-                                        borderRadius: 999,
                                     }}
-                                />
+                                >
+                                    <Image
+                                        source={{ uri: item.src }}
+                                        style={{
+                                            width: "100%",
+                                            aspectRatio: 1,
+                                            flex: 1,
+                                            borderRadius: 999,
+                                        }}
+                                    />
                                 </Pressable>
                             )}
                             style={{ padding: 0 }}
@@ -184,7 +182,7 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
                 )}
 
                 {data.lastfm_username && (
-                    <SquircleView 
+                    <SquircleView
                         cornerSmoothing={100}
                         preserveSmoothing={true}
                         style={[
@@ -197,7 +195,7 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
                     >
                         <Pressable
                             style={[
-                            styles.sec,
+                                styles.sec,
                                 {
                                     flexDirection: "row",
                                     alignItems: "center",
@@ -211,7 +209,11 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
                                 );
                             }}
                         >
-                            <FontAwesome5 name="lastfm" size={24} color="#eee" />
+                            <FontAwesome5
+                                name="lastfm"
+                                size={24}
+                                color="#eee"
+                            />
                             <TextDefault style={styles.textDefault}>
                                 {data.lastfm_username}
                             </TextDefault>
@@ -220,7 +222,7 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
                     </SquircleView>
                 )}
                 {data.site && (
-                    <SquircleView 
+                    <SquircleView
                         cornerSmoothing={100}
                         preserveSmoothing={true}
                         style={[
@@ -242,7 +244,7 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
                                 },
                             ]}
                             onPress={() => {
-                                data.site && Linking.openURL(data.site);
+                                data.site && Linking.openURL("https://" +data.site);
                             }}
                         >
                             <TextDefault style={styles.textDefault}>

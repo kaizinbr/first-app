@@ -60,6 +60,23 @@ export default function FixedTopBar({
         };
     });
 
+    const animatedBtnStyle = useAnimatedStyle(() => {
+        const scrollValue = measurements.top?.value ?? 0;
+
+        const translateY = Math.abs(scrollValue);
+        const opacity = interpolate(
+            translateY,
+            [100, 150],
+            [1, 1],
+            Extrapolation.CLAMP,
+        );
+
+        return {
+            transform: [{ translateY }],
+            opacity, // Barra ficando opaca conforme sobe
+        };
+    });
+
     const titleStyle = useAnimatedStyle(() => {
         const scrollValue = measurements.top?.value ?? 0;
         const translateY = Math.abs(scrollValue);
@@ -117,28 +134,15 @@ export default function FixedTopBar({
         <>
             <Animated.View
                 style={[
-                    styles.fixedBar,
-                    { height: height, paddingTop: insets.top },
-                    animatedStyle,
+                    styles.btnWrapper,
+                    {
+                        top: insets.top + 4,
+                        backgroundColor: darkenColor(mainColor, 0.3),
+                    },
+                    animatedBtnStyle,
                 ]}
-                pointerEvents="box-none"
             >
-                <LinearGradient
-                    colors={["#161718", "transparent"]}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 0, y: 1 }}
-                    style={[StyleSheet.absoluteFill, { zIndex: 0 }]}
-                />
-                <Pressable
-                    style={[
-                        styles.backButton,
-                        {
-                            top: insets.top + 4,
-                            backgroundColor: darkenColor(mainColor, 0.3),
-                        },
-                    ]}
-                    onPress={() => router.back()}
-                >
+                <Pressable style={[styles.btn]} onPress={() => router.back()}>
                     <AltArrowLeftIcon
                         style={{ left: -2 }}
                         size={24}
@@ -146,6 +150,21 @@ export default function FixedTopBar({
                         color="#eee"
                     />
                 </Pressable>
+            </Animated.View>
+            <Animated.View
+                style={[
+                    styles.fixedBar,
+                    { height: height, paddingTop: insets.top },
+                    animatedStyle,
+                ]}
+                pointerEvents="none"
+            >
+                <LinearGradient
+                    colors={["#161718", "transparent"]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 0, y: 1 }}
+                    style={[StyleSheet.absoluteFill, { zIndex: 0 }]}
+                />
 
                 <Animated.View
                     style={[
@@ -160,65 +179,61 @@ export default function FixedTopBar({
                             : title}
                     </TextDefault>
                 </Animated.View>
-
-                {itsUser ? (
-                    <>
-                        <View
-                            style={[
-                                styles.fixedBtn,
-                                {
-                            top: insets.top + 4,
-                                    backgroundColor: darkenColor(
-                                        mainColor,
-                                        0.3,
-                                    ),
-                                },
-                            ]}
-                        >
-                            <ShareBtn
-                                type="profile"
-                                url={`https://whistle.kaizin.work/${username}`}
-                            />
-                        </View>
-                        <View
-                            style={[
-                                styles.fixedBtn,
-                                {
-                                    right: 16,
-                            top: insets.top + 4,
-                                    backgroundColor: darkenColor(
-                                        mainColor,
-                                        0.3,
-                                    ),
-                                },
-                            ]}
-                        >
-                            <Pressable
-                                style={[styles.confBtn]}
-                                onPress={() => router.push("/settings/menu")}
-                            >
-                                <SettingsIcon size={24} color="#eee" />
-                            </Pressable>
-                        </View>
-                    </>
-                ) : (
-                    <View
+            </Animated.View>
+            {itsUser ? (
+                <>
+                    <Animated.View
                         style={[
                             styles.fixedBtn,
                             {
-                                right: 16,
-                            top: insets.top + 4,
+                                top: insets.top + 4,
                                 backgroundColor: darkenColor(mainColor, 0.3),
                             },
+                            animatedBtnStyle,
                         ]}
                     >
                         <ShareBtn
                             type="profile"
                             url={`https://whistle.kaizin.work/${username}`}
                         />
-                    </View>
-                )}
-            </Animated.View>
+                    </Animated.View>
+                    <Animated.View
+                        style={[
+                            styles.fixedBtn,
+                            {
+                                right: 16,
+                                top: insets.top + 4,
+                                backgroundColor: darkenColor(mainColor, 0.3),
+                            },
+                            animatedBtnStyle,
+                        ]}
+                    >
+                        <Pressable
+                            style={[styles.confBtn]}
+                            onPress={() => router.push("/settings/menu")}
+                        >
+                            <SettingsIcon size={24} color="#eee" />
+                        </Pressable>
+                    </Animated.View>
+                </>
+            ) : (
+                <Animated.View
+                    style={[
+                        styles.fixedBtn,
+                        {
+                            right: 16,
+                            top: insets.top + 4,
+                            backgroundColor: darkenColor(mainColor, 0.3),
+                        },
+                        animatedBtnStyle,
+                    ]}
+                >
+                    <ShareBtn
+                        type="profile"
+                        url={`https://whistle.kaizin.work/${username}`}
+                    />
+                </Animated.View>
+            )}
         </>
     );
 }
@@ -238,7 +253,8 @@ const styles = StyleSheet.create({
     backButton: {
         position: "absolute",
         left: 16,
-        zIndex: 11,
+        top: 0,
+        zIndex: 9999,
         width: 40,
         height: 40,
         justifyContent: "center",
@@ -250,6 +266,29 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.3,
         shadowRadius: 4,
         elevation: 5,
+    },
+    btnWrapper: {
+        position: "absolute",
+        left: 16,
+        top: 0,
+        zIndex: 9999,
+        width: 40,
+        height: 40,
+        justifyContent: "center",
+        backgroundColor: "rgba(22,23,24,0.7)",
+        alignItems: "center",
+        borderRadius: 999,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.3,
+        shadowRadius: 4,
+        elevation: 5,
+    },
+    btn: {
+        width: 40,
+        height: 40,
+        justifyContent: "center",
+        alignItems: "center",
     },
     confBtn: {
         width: 40,
@@ -319,7 +358,7 @@ const styles = StyleSheet.create({
         width: 40,
         position: "absolute",
         right: 64,
-        zIndex: 11,
+        zIndex: 9999,
         justifyContent: "center",
         alignItems: "center",
         borderRadius: 999,

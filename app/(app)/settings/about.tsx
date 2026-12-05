@@ -35,7 +35,7 @@ export default function IndexSettings() {
                     </TextDefault>
                     <TextDefault style={[styles.textDefault, styles.paragraph]}>
                         Todos os dados dos álbuns são obtidos através da Web API
-                        do <Text style={styles.boldText}>Spotify</Text>, e
+                        do <TextDefault style={styles.boldText}>Spotify</TextDefault>, e
                         qualquer pessoa pode criar uma conta para fazer suas
                         avaliações, que são públicas para toda a comunidade. Se
                         você gosta de música e quer compartilhar suas opiniões,
@@ -47,7 +47,7 @@ export default function IndexSettings() {
                     </TextDefault>
 
                     <TextDefault style={[styles.textDefault, styles.paragraph]}>
-                        O nome <Text style={styles.boldText}>Pitchforkd</Text>{" "}
+                        O nome <TextDefault style={styles.boldText}>Pitchforkd</TextDefault>{" "}
                         surgiu da junção das palavras Pitchfork, um site de
                         crítica de música, e Letterboxd, um site de avaliação de
                         filmes. A ideia é trazer a experiência de avaliar álbuns

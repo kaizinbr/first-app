@@ -76,9 +76,12 @@ export default function PlayingOnLastFM({
             preserveSmoothing={true}
             style={[
                 {
-                        marginTop: expanded ? 0 : 12,
+                    marginTop: expanded ? 0 : 0,
+                    marginLeft: expanded ? 0 : 16,
+                    marginRight: expanded ? 0 : 16,
                     overflow: "hidden",
                     borderRadius: 18,
+                    // width: "100%",
                 },
             ]}
         >
@@ -86,8 +89,8 @@ export default function PlayingOnLastFM({
                 style={[
                     cardAnimatedStyle,
                     {
-                        width: "100%",
-                        maxWidth: expanded ? "100%" : 300,
+                        // width: "100%",
+                        // maxWidth: expanded ? "100%" : 300,
                         height: expanded ? 80 : 60,
                     },
                 ]}

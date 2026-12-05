@@ -221,6 +221,7 @@ export interface UserProfile {
     favorites: Favorite[];
     verified: boolean;
     avatar_url: string;
+    banner_url: string | null;
     albuns: UserAlbum[];
     artists: UserArtist[];
     location: string | null;

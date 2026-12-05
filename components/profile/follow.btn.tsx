@@ -1,39 +1,20 @@
 import TextDefault from "@/components/core/text-core";
 import api from "@/lib/api";
-import { Palette, UserProfile } from "@/lib/types";
-import { useRouter } from "expo-router";
+import { UserProfile } from "@/lib/types";
 import { useEffect, useState } from "react";
-import Animated from "react-native-reanimated";
-import type { ColorThiefColorData } from "expo-color-thief-native";
 
-import PlayingOnLastFM from "@/components/profile/last-fm-card";
-import ProfileHeaderBG from "@/components/profile/profile-header-bg";
-import { VerifiedCheckIcon } from "@solar-icons/react-native/bold/verified-check";
 import {
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
     ActivityIndicator,
+    Pressable,
+    StyleSheet
 } from "react-native";
-import ProfileImage from "@/components/profile/profile-image";
 
 import {
-    useUser,
-    useUserWishlist,
-    useUserFollowers,
-    useUserFollowings,
-    useUserReviewcount,
-    useUserFollowCheck,
+    useUserFollowCheck
 } from "@/lib/queries/user";
 
-import { authClient } from "@/lib/auth-client";
 
-export default function FollowBtn({
-    data,
-}: {
-    data: UserProfile;
-}) {
+export default function FollowBtn({ data }: { data: UserProfile }) {
     const [isFollowing, setIsFollowing] = useState(false);
 
     const {

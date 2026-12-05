@@ -13,7 +13,7 @@ import EditProfileHeader from "@/components/profile/edit/edit-profile-header";
 import EditProfileTopBar from "@/components/profile/edit/edit-profile-top-bar";
 import { LastFmProfile } from "@/components/profile/edit/lastfm-card";
 import api from "@/lib/api";
-import { useAvatarPicker } from "@/hooks/use-avatar-picker";
+import { useAvatarPicker, useBannerPicker } from "@/hooks/use-avatar-picker";
 import { useUsernameValidation } from "@/hooks/use-username-validation";
 import { useCurrentUser } from "@/lib/queries/current-user-profile";
 import uploadImageToVercel from "@/lib/util/uploadImage";
@@ -26,6 +26,7 @@ import Animated, {
     useAnimatedScrollHandler,
     useSharedValue,
 } from "react-native-reanimated";
+import StatusBar from "@/components/core/status-bar";
 
 type CurrentUser = NonNullable<ReturnType<typeof useCurrentUser>["data"]>;
 
@@ -48,6 +49,10 @@ function EditProfileScreen({ data }: { data: CurrentUser }) {
     const { avatar, setAvatar, avatarAsset, pickImage } = useAvatarPicker(
         data.avatar_url ||
             "https://zf4goehfa7fevldb.public.blob.vercel-storage.com/avatar/default",
+    );
+
+    const { banner, setBanner, avatarAsset: bannerAsset, pickImage: pickBanner, setBannerNull } = useBannerPicker(
+        data.banner_url
     );
 
     const [form, setForm] = useState<ProfileFormValues>({
@@ -110,12 +115,19 @@ function EditProfileScreen({ data }: { data: CurrentUser }) {
                 setAvatar(uploadedUrl);
             }
 
+            let bannerUrl = banner;
+            if (bannerAsset) {
+                bannerUrl = await uploadImageToVercel(bannerAsset);
+                setBanner(bannerUrl);
+            }
+
             await api.put("/me", {
                 name: form.name.trim(),
                 username: form.username.trim(),
                 pronouns: form.pronouns,
                 bio: form.bio,
                 avatar: uploadedUrl,
+                banner: bannerUrl,
                 site: form.site,
                 lastfm: lastfm?.name ?? "",
                 albuns,
@@ -142,6 +154,7 @@ function EditProfileScreen({ data }: { data: CurrentUser }) {
             style={{ flex: 1, height: "100%", backgroundColor: "#161718" }}
             behavior={"padding"}
         >
+            <StatusBar />
             {isSaving && (
                 <View
                     style={[
@@ -180,6 +193,9 @@ function EditProfileScreen({ data }: { data: CurrentUser }) {
                     pronouns={form.pronouns}
                     palette={palette!}
                     onPickAvatar={pickImage}
+                    banner={banner}
+                    onPickBanner={pickBanner}
+                    setBannerNull={setBannerNull}
                 />
 
                 <EditProfileFields

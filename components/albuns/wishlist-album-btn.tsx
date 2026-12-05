@@ -14,22 +14,22 @@ import Animated, {
     useSharedValue,
     withSpring,
 } from "react-native-reanimated";
-import { useBottomTabBarHeight } from "expo-router/build/layouts/TabsClient.js";
 
 
 export default function WishlistAlbumBtn({
     albumData,
     size,
     mainColor,
+    tabBarHeight
 }: {
     albumData: Album;
     size: number;
     mainColor: string;
+    tabBarHeight: number;
 }) {
     const [isWishlisted, setIsWishlisted] = useState(false);
 
     const insets = useSafeAreaInsets();
-    const tabBarHeight = useBottomTabBarHeight();
 
     useEffect(() => {
         // Verificar se o álbum é favorito do usuário
@@ -81,10 +81,10 @@ export default function WishlistAlbumBtn({
             style={[
                 animatedStyle,
                 {
-                    bottom: tabBarHeight + 16,
+                    bottom: tabBarHeight + 8,
                     position: "absolute",
                     right: 16,
-                    zIndex: 11,
+                            zIndex: 9999,
                 },
             ]}
         >

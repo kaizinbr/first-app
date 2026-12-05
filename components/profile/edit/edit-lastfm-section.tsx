@@ -15,7 +15,6 @@ export default function EditLastFmSection({
     profile,
     setProfile,
 }: EditLastFmSectionProps) {
-    console.log("EditLastFmSection profile:", profile);
     const [showModal, setShowModal] = useState(false);
 
     useEffect(() => {

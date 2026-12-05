@@ -22,7 +22,8 @@ export default function ReviewPage() {
     const { id } = useLocalSearchParams();
 
     const { data: reviewData, isPending, isError } = useReview(id as string);
-    const { data: palette } = usePalette(reviewData?.album.images[0].url);
+    console.log("reviewData", reviewData);
+    const { data: palette } = usePalette(isPending || !reviewData ? null : reviewData?.album.images[0].url);
 
     const notFound = isError || reviewData === null;
 

@@ -13,7 +13,7 @@ import { Image } from "expo-image";
 export function ResultUserBtn({ data }: { data: UserProfile }) {
     const router = useRouter();
     const handlePress = () => {
-        router.navigate(`/user/${data.username}`);
+        router.navigate(`/user/${data.id}`);
     };
     return (
         <Pressable

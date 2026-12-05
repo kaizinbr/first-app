@@ -61,6 +61,7 @@ export default function AlbumHeader({
                         height: 330,
                         zIndex: 1,
                         width: "100%",
+                            pointerEvents: "none",
                     }}
                 >
                     <LinearGradient

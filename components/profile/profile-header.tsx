@@ -1,34 +1,31 @@
 import TextDefault from "@/components/core/text-core";
 import api from "@/lib/api";
-import { Palette, UserProfile } from "@/lib/types";
+import { UserProfile } from "@/lib/types";
+import type { ColorThiefColorData } from "expo-color-thief-native";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import Animated from "react-native-reanimated";
-import type { ColorThiefColorData } from "expo-color-thief-native";
 
-import PlayingOnLastFM from "@/components/profile/last-fm-card";
-import ProfileHeaderBG from "@/components/profile/profile-header-bg";
+import BannerBg from "@/components/profile/header/banner-bg";
+import PlayingOnLastFM from "@/components/profile/header/last-fm-card";
+import ProfileImage from "@/components/profile/profile-image";
 import { VerifiedCheckIcon } from "@solar-icons/react-native/bold/verified-check";
 import {
     Pressable,
     StyleSheet,
-    Text,
-    View,
-    ActivityIndicator,
+    View
 } from "react-native";
-import ProfileImage from "@/components/profile/profile-image";
 
 import {
-    useUser,
-    useUserWishlist,
+    useUserFollowCheck,
     useUserFollowers,
     useUserFollowings,
-    useUserReviewcount,
-    useUserFollowCheck,
+    useUserReviewcount
 } from "@/lib/queries/user";
 
-import { authClient } from "@/lib/auth-client";
 import FollowBtn from "@/components/profile/follow.btn";
+import { authClient } from "@/lib/auth-client";
+import FavoriteAlbums from "@/components/profile/header/favorites";
 
 export default function ProfileHeader({
     data,
@@ -107,100 +104,127 @@ export default function ProfileHeader({
 
     return (
         <Animated.View style={[styles.scene, style]}>
-            <ProfileHeaderBG avatar_url={data.avatar_url} palette={palette!} />
+            <BannerBg avatar_url={data.avatar_url} banner_url={data.banner_url} palette={palette!} />
 
             <View style={styles.header}>
-                <ProfileImage data={data} />
-
                 <View
                     style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: 4,
+                        alignItems: "flex-start",
+                        // backgroundColor: "orange",
+                        flex: 1,
                     }}
                 >
-                    <TextDefault style={styles.name}>{data.name}</TextDefault>
-                    {data.verified && (
-                        <TextDefault>
-                            <VerifiedCheckIcon size={18} color="#8065ef" />
+                    <View
+                        style={{
+                            flexDirection: "row",
+                            alignItems: "flex-end",
+                            gap: 4,
+                        }}
+                    >
+                        <TextDefault style={styles.name}>
+                            {data.name}
                         </TextDefault>
-                    )}
-                </View>
-
-                <Text style={styles.username}>@{data.username}</Text>
-                {isFollowerPending ||
-                isFollowingsPending ||
-                isReviewsPending ||
-                isFollowCheckPending ? (
-                    <>
-                        <View
-                            style={{
-                                flexDirection: "row",
-                                gap: 16,
-                                marginTop: 12,
-                            }}
-                        >
-                            <View style={styles.skeletonText} />
-                            <View style={styles.skeletonText} />
-                            <View style={styles.skeletonText} />
-                        </View>
-                        <View style={styles.skeletonBtn}>
-                            <TextDefault
+                        {data.verified && (
+                            <TextDefault>
+                                <VerifiedCheckIcon size={22} color="#8065ef" />
+                            </TextDefault>
+                        )}
+                    </View>
+                    <TextDefault style={styles.username}>
+                        @{data.username}
+                    </TextDefault>
+                    {isFollowerPending ||
+                    isFollowingsPending ||
+                    isReviewsPending ||
+                    isFollowCheckPending ? (
+                        <>
+                            <View
                                 style={{
-                                    color: "#eee",
-                                    fontWeight: "bold",
+                                    flexDirection: "row",
+                                    gap: 16,
+                                    marginTop: 12,
                                 }}
                             >
-                                Carregando...
-                            </TextDefault>
-                        </View>
-                    </>
-                ) : (
-                    <>
-                        <View
-                            style={{
-                                flexDirection: "row",
-                                gap: 16,
-                                marginTop: 12,
-                            }}
-                        >
-                            <TextDefault style={styles.textDefault}>
-                                {reviewCountData.totalReviews} review
-                                {reviewCountData.totalReviews !== 1 && "s"}
-                            </TextDefault>
-                            <TextDefault style={styles.textDefault}>
-                                {followingsData.followings.length || 0} seguindo
-                            </TextDefault>
-                            <TextDefault style={styles.textDefault}>
-                                {followersData.followers.length || 0} seguidor
-                                {followersData.followers.length !== 1 && "es"}
-                            </TextDefault>
-                        </View>
-                        {itsUser ? (
-                            <Pressable
-                                style={[
-                                    styles.followBtn,
-                                    { backgroundColor: "#8065ef" },
-                                ]}
-                                onPress={() => router.push("/edit-profile")}
-                            >
+                                <View style={styles.skeletonText} />
+                                <View style={styles.skeletonText} />
+                                <View style={styles.skeletonText} />
+                            </View>
+                            <View style={styles.skeletonBtn}>
                                 <TextDefault
                                     style={{
                                         color: "#eee",
                                         fontWeight: "bold",
                                     }}
                                 >
-                                    Editar perfil
+                                    Carregando...
                                 </TextDefault>
-                            </Pressable>
-                        ) : (
-                           <FollowBtn data={data} />
-                        )}
-                    </>
-                )}
-
-                <PlayingOnLastFM data={data} />
+                            </View>
+                        </>
+                    ) : (
+                        <>
+                            <View
+                                style={{
+                                    flexDirection: "row",
+                                    gap: 16,
+                                    marginTop: 12,
+                                }}
+                            >
+                                <View style={{ flexDirection: "column" }}>
+                                    <TextDefault style={styles.textDefault}>
+                                        {reviewCountData.totalReviews}
+                                    </TextDefault>
+                                    <TextDefault style={styles.textCaption}>
+                                        review
+                                        {reviewCountData.totalReviews !== 1 &&
+                                            "s"}
+                                    </TextDefault>
+                                </View>
+                                <View style={{ flexDirection: "column" }}>
+                                    <TextDefault style={styles.textDefault}>
+                                        {followingsData.followings.length || 0}
+                                    </TextDefault>
+                                    <TextDefault style={styles.textCaption}>
+                                        seguindo
+                                    </TextDefault>
+                                </View>
+                                <View style={{ flexDirection: "column" }}>
+                                    <TextDefault style={styles.textDefault}>
+                                        {followersData.followers.length || 0}
+                                    </TextDefault>
+                                    <TextDefault style={styles.textCaption}>
+                                        seguidor
+                                        {followersData.followers.length !== 1 &&
+                                            "es"}
+                                    </TextDefault>
+                                </View>
+                            </View>
+                            {itsUser ? (
+                                <Pressable
+                                    style={[
+                                        styles.followBtn,
+                                        { backgroundColor: "#8065ef" },
+                                    ]}
+                                    onPress={() => router.push("/edit-profile")}
+                                >
+                                    <TextDefault
+                                        style={{
+                                            color: "#eee",
+                                            fontWeight: "bold",
+                                        }}
+                                    >
+                                        Editar perfil
+                                    </TextDefault>
+                                </Pressable>
+                            ) : (
+                                <FollowBtn data={data} />
+                            )}
+                        </>
+                    )}
+                </View>
+                <ProfileImage data={data} />
             </View>
+            <FavoriteAlbums data={data} />
+            <PlayingOnLastFM data={data} />
         </Animated.View>
     );
 }
@@ -210,13 +234,16 @@ const styles = StyleSheet.create({
         overflow: "hidden",
         position: "relative",
         zIndex: 99,
+        paddingBottom: 8,
+        // backgroundColor: "blue",
     },
     header: {
         padding: 16,
-        paddingTop: 112,
-        paddingBottom: 32,
+        paddingTop: 124,
         width: "100%",
-        alignItems: "center",
+        alignItems: "flex-start",
+        flexDirection: "row",
+        // justifyContent: "space-between",
     },
     gradientContainer: {
         position: "absolute",
@@ -236,17 +263,23 @@ const styles = StyleSheet.create({
         flexDirection: "column",
         marginBottom: 28,
     },
-    textDefault: {
-        color: "#eee", // A cor clara para o seu modo escuro
-        fontSize: 14,
-    },
     name: {
         fontWeight: "bold",
         color: "#eee",
-        fontSize: 18,
+        fontSize: 22,
         alignItems: "center",
         flexDirection: "row",
         gap: 4,
+        marginTop: 4,
+    },
+    textDefault: {
+        color: "#eee", // A cor clara para o seu modo escuro
+        fontSize: 16,
+        fontWeight: "bold",
+    },
+    textCaption: {
+        color: "#b9b9b9", // A cor clara para o seu modo escuro
+        fontSize: 14,
     },
     username: {
         color: "#b9b9b9",

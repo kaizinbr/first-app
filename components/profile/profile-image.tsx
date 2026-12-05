@@ -8,7 +8,7 @@ import { SquircleView } from "expo-squircle-view";
 export default function ProfileImage({ data }: { data: UserProfile }) {
     const [showModal, setShowModal] = useState(false);
     const width = Dimensions.get("window").width;
-    const imageSize = width * 0.30; // 30% da largura da tela
+    const imageSize = width * 0.25; // 25% da largura da tela
 
     return (
         <>
@@ -19,7 +19,7 @@ export default function ProfileImage({ data }: { data: UserProfile }) {
                             width: imageSize,
                             height: imageSize,
                             overflow: "hidden",
-                            borderRadius: imageSize * 0.36,
+                            borderRadius: imageSize * 0.38,
                             backgroundColor: "#bbb",
                         }}
                         cornerSmoothing={100}
@@ -69,11 +69,11 @@ export default function ProfileImage({ data }: { data: UserProfile }) {
 const styles = StyleSheet.create({
     wrapper: {
         alignItems: "center",
-        justifyContent: "center",
+        justifyContent: "flex-start",
         position: "relative",
         flexDirection: "column",
         marginBottom: 28,
-        width: "100%",
+        // backgroundColor: "pink",
     },
     pronouns: {
         color: "#929292",
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
         fontWeight: "bold",
     },
     avatar: {
-        backgroundColor: "#bbb",
+        // backgroundColor: "#bbb",
         height: "100%",
         width: "100%",
         aspectRatio: 1,

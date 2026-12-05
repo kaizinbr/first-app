@@ -84,31 +84,31 @@ export default function OnboardingUsername() {
             <View style={styles.feedback}>
                 <View style={{ flex: 1 }}>
                     {status === "format" && (
-                        <Text style={[styles.message, styles.error]}>
+                        <TextDefault style={[styles.message, styles.error]}>
                             Use apenas letras, números, underscore (_) e ponto
                             (.).
-                        </Text>
+                        </TextDefault>
                     )}
                     {status === "loading" && (
-                        <Text style={styles.message}>
+                        <TextDefault style={styles.message}>
                             Validando disponibilidade do username...
-                        </Text>
+                        </TextDefault>
                     )}
                     {status === "failed" && (
-                        <Text style={[styles.message, styles.error]}>
+                        <TextDefault style={[styles.message, styles.error]}>
                             Não foi possível validar a disponibilidade do
                             username.
-                        </Text>
+                        </TextDefault>
                     )}
                     {status === "taken" && (
-                        <Text style={[styles.message, styles.error]}>
+                        <TextDefault style={[styles.message, styles.error]}>
                             Esse username já está em uso.
-                        </Text>
+                        </TextDefault>
                     )}
                     {status === "available" && (
-                        <Text style={[styles.message, styles.success]}>
+                        <TextDefault style={[styles.message, styles.success]}>
                             Username disponível.
-                        </Text>
+                        </TextDefault>
                     )}
                 </View>
                 <TextDefault style={styles.counter}>

@@ -26,6 +26,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PlatformPressable } from "expo-router/build/react-navigation/index.js";
 
+import { TabOverlayProvider } from "@/components/core/tab-overlay";
+
 // import { Tabs, TabList, TabTrigger, TabSlot } from "expo-router/ui";
 import { Text } from "react-native";
 
@@ -64,123 +66,128 @@ export default function TabsDynamicLayout() {
     return (
         <>
             <NotificationObserver />
-            <Tabs
-                screenOptions={{
-                    headerShown: false,
-                    tabBarShowLabel: false,
-                    tabBarStyle: styles.tabBar,
-                    tabBarIconStyle: styles.tabBarIcon,
-                    tabBarActiveTintColor: "#8065ef",
-                    tabBarInactiveTintColor: "#DDDEDF",
-                    tabBarButton: (props) => (
-                        <PlatformPressable
-                            {...props}
-                            pressOpacity={1}
-                            android_ripple={{ color: "transparent" }}
-                        />
-                    ),
-                    tabBarBackground: () => (
-                        <LinearGradient
-                            colors={["#161718", "transparent"]}
-                            locations={[0.2, 0.9]}
-                            start={{ x: 0, y: 1 }}
-                            end={{ x: 0, y: 0 }}
-                            style={{
-                                position: "absolute",
-                                left: 0,
-                                right: 0,
-                                bottom: -24,
-                                top: -40,
-                                // height: "144%",
-                                zIndex: -1,
-                                touchAction: "none",
-                            }}
-                        />
-                    ),
-                }}
-            >
-                <Tabs.Screen
-                    name="(ahome)"
-                    options={{
+            <TabOverlayProvider>
+                <Tabs
+                    screenOptions={{
                         headerShown: false,
-                        tabBarLabel: () => null,
-                        tabBarIcon: ({ color, focused }) =>
-                            focused ? (
-                                <HomeSmileAngleIcon
-                                    size={26}
-                                    color={color as string}
-                                    strokeWidth={2}
-                                />
-                            ) : (
-                                <HomeSmileAngleOutline
-                                    size={24}
-                                    color={color as string}
-                                    strokeWidth={2}
-                                    opacity={1}
-                                />
-                            ),
+                        tabBarShowLabel: false,
+                        tabBarStyle: styles.tabBar,
+                        tabBarIconStyle: styles.tabBarIcon,
+                        tabBarActiveTintColor: "#8065ef",
+                        tabBarInactiveTintColor: "#DDDEDF",
+                        tabBarButton: (props) => (
+                            <PlatformPressable
+                                {...props}
+                                pressOpacity={1}
+                                android_ripple={{ color: "transparent" }}
+                            />
+                        ),
+                        tabBarBackground: () => (
+                            <LinearGradient
+                                colors={["#161718", "transparent"]}
+                                locations={[0.2, 0.9]}
+                                start={{ x: 0, y: 1 }}
+                                end={{ x: 0, y: 0 }}
+                                style={{
+                                    position: "absolute",
+                                    left: 0,
+                                    right: 0,
+                                    bottom: -24,
+                                    top: -64,
+                                    // height: "144%",
+                                    zIndex: -1,
+                                    touchAction: "none",
+                                }}
+                            />
+                        ),
                     }}
-                />
-                <Tabs.Screen
-                    name="(search)"
-                    options={{
-                        headerShown: false,
-                        tabBarLabel: () => null,
-                        tabBarIcon: ({ color, focused }) =>
-                            focused ? (
-                                <MinimalisticMagnifierIcon
-                                    size={26}
-                                    color={color as string}
-                                    strokeWidth={2}
-                                />
-                            ) : (
-                                <MinimalisticMagnifierOutline
-                                    size={24}
-                                    color={color as string}
-                                    strokeWidth={2}
-                                />
-                            ),
-                    }}
-                />
-                <Tabs.Screen
-                    name="(drafts)"
-                    options={{
-                        headerShown: false,
-                        tabBarLabel: () => null,
-                        tabBarIcon: ({ color, focused }) =>
-                            focused ? (
-                                <LibraryIcon
-                                    size={26}
-                                    color={color as string}
-                                    strokeWidth={2}
-                                />
-                            ) : (
-                                <LibraryOutline
-                                    size={24}
-                                    color={color as string}
-                                    strokeWidth={2}
-                                />
-                            ),
-                    }}
-                />
-                <Tabs.Screen
-                    name="(profile)"
-                    options={{
-                        headerShown: false,
-                        tabBarLabel: () => null,
-                        tabBarIcon: ({ color, focused }) =>
-                            profile ? (
-                                <AvatarNoPress
-                                    data={profile}
-                                    size={24}
-                                    // focused={focused}
-                                />
-                            ) : (
-                                <UserIcon size={24} color={color as string} />
-                            ),
-                    }}
-                />
-            </Tabs>
+                >
+                    <Tabs.Screen
+                        name="(ahome)"
+                        options={{
+                            headerShown: false,
+                            tabBarLabel: () => null,
+                            tabBarIcon: ({ color, focused }) =>
+                                focused ? (
+                                    <HomeSmileAngleIcon
+                                        size={26}
+                                        color={color as string}
+                                        strokeWidth={2}
+                                    />
+                                ) : (
+                                    <HomeSmileAngleOutline
+                                        size={24}
+                                        color={color as string}
+                                        strokeWidth={2}
+                                        opacity={1}
+                                    />
+                                ),
+                        }}
+                    />
+                    <Tabs.Screen
+                        name="(search)"
+                        options={{
+                            headerShown: false,
+                            tabBarLabel: () => null,
+                            tabBarIcon: ({ color, focused }) =>
+                                focused ? (
+                                    <MinimalisticMagnifierIcon
+                                        size={26}
+                                        color={color as string}
+                                        strokeWidth={2}
+                                    />
+                                ) : (
+                                    <MinimalisticMagnifierOutline
+                                        size={24}
+                                        color={color as string}
+                                        strokeWidth={2}
+                                    />
+                                ),
+                        }}
+                    />
+                    <Tabs.Screen
+                        name="(drafts)"
+                        options={{
+                            headerShown: false,
+                            tabBarLabel: () => null,
+                            tabBarIcon: ({ color, focused }) =>
+                                focused ? (
+                                    <LibraryIcon
+                                        size={26}
+                                        color={color as string}
+                                        strokeWidth={2}
+                                    />
+                                ) : (
+                                    <LibraryOutline
+                                        size={24}
+                                        color={color as string}
+                                        strokeWidth={2}
+                                    />
+                                ),
+                        }}
+                    />
+                    <Tabs.Screen
+                        name="(profile)"
+                        options={{
+                            headerShown: false,
+                            tabBarLabel: () => null,
+                            tabBarIcon: ({ color, focused }) =>
+                                profile ? (
+                                    <AvatarNoPress
+                                        data={profile}
+                                        size={24}
+                                        // focused={focused}
+                                    />
+                                ) : (
+                                    <UserIcon
+                                        size={24}
+                                        color={color as string}
+                                    />
+                                ),
+                        }}
+                    />
+                </Tabs>
+            </TabOverlayProvider>
             <View style={[styles.offlineContainer, { top: insets.top }]}>
                 <OfflineBadge />
             </View>
