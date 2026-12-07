@@ -4,45 +4,44 @@ import { UserProfile } from "@/lib/types";
 import type { ColorThiefColorData } from "expo-color-thief-native";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import Animated from "react-native-reanimated";
+import Animated, {
+    Extrapolation,
+    interpolate,
+    useAnimatedStyle,
+} from "react-native-reanimated";
 
 import BannerBg from "@/components/profile/header/banner-bg";
 import PlayingOnLastFM from "@/components/profile/header/last-fm-card";
 import ProfileImage from "@/components/profile/profile-image";
 import { VerifiedCheckIcon } from "@solar-icons/react-native/bold/verified-check";
-import {
-    Pressable,
-    StyleSheet,
-    View
-} from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import {
     useUserFollowCheck,
     useUserFollowers,
     useUserFollowings,
-    useUserReviewcount
+    useUserReviewcount,
 } from "@/lib/queries/user";
 
 import FollowBtn from "@/components/profile/follow.btn";
 import { authClient } from "@/lib/auth-client";
 import FavoriteAlbums from "@/components/profile/header/favorites";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHeaderMeasurements } from "react-native-collapsible-tab-view";
 
 export default function ProfileHeader({
     data,
     itsUser,
-    style,
     palette,
 }: {
     data: UserProfile;
     itsUser?: boolean;
-    style?: any;
     palette?: ColorThiefColorData[];
 }) {
-    const { data: session } = authClient.useSession();
     const router = useRouter();
-    const [folowersCount, setFollowersCount] = useState(0);
-    const [followingCount, setFollowingCount] = useState(0);
-    const [reviewsCount, setReviewsCount] = useState(0);
+    const { top, height } = useHeaderMeasurements();
+    const insets = useSafeAreaInsets();
+
     const [isFollowing, setIsFollowing] = useState(false);
 
     const {
@@ -77,40 +76,31 @@ export default function ProfileHeader({
         followDoubleCheck();
     }, [followCheckData, refetchFollowCheck, isFollowing]);
 
-    function handleFollowToggle() {
-        // Lógica para seguir ou deixar de seguir o usuário
-        if (isFollowing) {
-            const response = api.post(`/users/${data.id}/relation`, {
-                ACTION: "UNFOLLOW",
-            });
-            console.log("Deixar de seguir", response);
-            refetchFollowCheck();
-        } else {
-            // Lógica para seguir
-            const response = api.post(`/users/${data.id}/relation`, {
-                ACTION: "FOLLOW",
-            });
-            console.log("Seguir", response);
-            refetchFollowCheck();
-        }
-
-        // Atualiza os contadores de seguidores e seguindo
-        refetchFollowers();
-        refetchFollowings();
-        refetchFollowCheck();
-
-        setIsFollowing(!isFollowing);
-    }
+    const contentOpacityStyle = useAnimatedStyle(() => {
+            const maxCollapse = height - (insets.top + 50);
+    
+            return {
+                opacity: interpolate(
+                    -top.value,
+                    [maxCollapse - 80, maxCollapse],
+                    [1, 0],
+                    Extrapolation.CLAMP,
+                ),
+            };
+        });
 
     return (
-        <Animated.View style={[styles.scene, style]}>
-            <BannerBg avatar_url={data.avatar_url} banner_url={data.banner_url} palette={palette!} />
+        <Animated.View style={[styles.scene, contentOpacityStyle]}>
+            <BannerBg
+                avatar_url={data.avatar_url}
+                banner_url={data.banner_url}
+                palette={palette!}
+            />
 
             <View style={styles.header}>
                 <View
                     style={{
                         alignItems: "flex-start",
-                        // backgroundColor: "orange",
                         flex: 1,
                     }}
                 >
@@ -234,8 +224,6 @@ const styles = StyleSheet.create({
         overflow: "hidden",
         position: "relative",
         zIndex: 99,
-        paddingBottom: 8,
-        // backgroundColor: "blue",
     },
     header: {
         padding: 16,

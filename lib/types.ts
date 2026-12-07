@@ -434,3 +434,14 @@ interface ColorData {
 }
 
 export type ColorPalette = ColorData[];
+
+
+export interface Session {
+    id: string;
+    token: string;
+    userId: string;
+    expiresAt: string | Date;
+    ipAddress?: string | null | undefined;
+    userAgent?: string | null | undefined;
+    createdAt: string | Date;
+}

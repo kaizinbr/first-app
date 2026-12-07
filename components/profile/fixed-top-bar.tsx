@@ -1,5 +1,5 @@
 import ShareBtn from "@/components/core/share-btn";
-import { SettingsIcon } from "@solar-icons/react-native/linear/settings";
+import { SettingsIcon } from "@solar-icons/react-native/bold/settings";
 import { AltArrowLeftIcon } from "@solar-icons/react-native/linear/alt-arrow-left";
 import { darkenColor } from "@/lib/util/workWithColors";
 import { LinearGradient } from "expo-linear-gradient";

@@ -81,11 +81,11 @@ export default function AboutRoute({ data }: { data: UserProfile }) {
                     </View>
                 </SquircleView>
 
-                <RatingBarChart data={data} />
-
                 {data.lyrics !== null && (
                     <LyricsCard saved={data.lyrics as any} />
                 )}
+                <RatingBarChart data={data} />
+
 
                 {data.albuns.length > 0 && (
                     <SquircleView

@@ -153,6 +153,9 @@ const styles = StyleSheet.create({
         borderRadius: 9999,
         borderWidth: 1,
         borderColor: "#8065ef",
+        minWidth: 124,
+        alignItems: "center",
+        justifyContent: "center",
     },
 
     lastWrapper: {

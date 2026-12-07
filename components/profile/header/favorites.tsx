@@ -1,8 +1,4 @@
-import {
-    View,
-    StyleSheet,
-    useWindowDimensions,
-} from "react-native";
+import { View, StyleSheet, useWindowDimensions } from "react-native";
 import TextDefault from "@/components/core/text-core";
 import { UserProfile } from "@/lib/types";
 import { Image } from "expo-image";
@@ -10,7 +6,7 @@ import { SimpleGrid } from "react-native-super-grid";
 
 export default function FavoriteAlbums({ data }: { data: UserProfile }) {
     const GAP = 8;
-    const COLUMNS = 4;
+    const COLUMNS = 5;
 
     const { width } = useWindowDimensions();
     const itemSize = (width - 48 - GAP * (COLUMNS + 1)) / COLUMNS;
@@ -22,16 +18,16 @@ export default function FavoriteAlbums({ data }: { data: UserProfile }) {
                         Álbuns Favoritos
                     </TextDefault>
                     <SimpleGrid
-                            itemDimension={itemSize}
-                        data={data.albuns.slice(0, 4)}
+                        itemDimension={itemSize}
+                        data={data.albuns.slice(0, 5)}
                         renderItem={({ item }) => (
                             <View
-                                    style={{
-                                        width: "100%",
-                                        aspectRatio: 1,
-                                        flex: 1,
-                                        borderRadius: 8,
-                                    }}
+                                style={{
+                                    width: "100%",
+                                    aspectRatio: 1,
+                                    flex: 1,
+                                    borderRadius: 8,
+                                }}
                             >
                                 <Image
                                     source={{ uri: item.src }}
@@ -64,7 +60,7 @@ const styles = StyleSheet.create({
         fontSize: 12,
         fontWeight: "bold",
         marginBottom: -10,
-        marginLeft: 10
+        marginLeft: 10,
     },
     sec: {
         // backgroundColor: "#212223",

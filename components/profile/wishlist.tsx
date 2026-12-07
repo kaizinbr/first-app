@@ -30,7 +30,7 @@ export default function WishlistRoute({ data }: { data: UserProfile }) {
         <Tabs.ScrollView
             contentContainerStyle={{
                 width: "100%",
-                padding: 8,
+                paddingHorizontal: 8,
                 paddingBottom: 80,
             }}
             showsVerticalScrollIndicator={false}
@@ -78,8 +78,7 @@ export default function WishlistRoute({ data }: { data: UserProfile }) {
                 {wishlistData && wishlistData.length > 0 && (
                     <>
                         <SimpleGrid
-                            itemDimension={itemSize}
-                            
+                            itemDimension={itemSize}                            
                             data={wishlistData}
                             renderItem={({ item }) => (
                                 <Pressable

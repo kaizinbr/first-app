@@ -1,21 +1,21 @@
 import * as React from "react";
-import { StyleSheet, RefreshControl, ScrollView, Platform } from "react-native";
+import { Platform, RefreshControl, ScrollView, StyleSheet } from "react-native";
 import { Tabs } from "react-native-collapsible-tab-view";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { UserProfile } from "@/lib/types";
-import PostsRoute from "@/components/profile/posts";
-import Header from "@/components/profile/header";
 import AboutRoute from "@/components/profile/about";
-import FollowingRoute from "@/components/profile/following";
-import FollowersRoute from "@/components/profile/followers";
-import WishlistRoute from "@/components/profile/wishlist";
 import FixedTopBar from "@/components/profile/fixed-top-bar";
-import ProfileTabBar from "@/components/profile/profile-tab-bar";
+import FollowersRoute from "@/components/profile/followers";
+import FollowingRoute from "@/components/profile/following";
+import Header from "@/components/profile/header/header";
 import LastFmRoute from "@/components/profile/lastfm/lastfm-page";
+import PostsRoute from "@/components/profile/posts";
+import ProfileTabBar from "@/components/profile/profile-tab-bar";
+import WishlistRoute from "@/components/profile/wishlist";
+import { UserProfile } from "@/lib/types";
 
-import usePalette from "@/lib/util/usePalette";
 import useProfileRefresh from "@/lib/util/use-profile-refresh";
+import usePalette from "@/lib/util/usePalette";
 
 export default function ProfileTabs({
     data,

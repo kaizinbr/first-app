@@ -8,8 +8,8 @@ export default function IndexSettings() {
     const { data, isLoading } = useCurrentUser();
     const { data: accountData, isLoading: isAccountLoading } = useCurrentUserAccount();
 
-    console.log("accountData", accountData);
-    console.log("data", data);
+    // console.log("accountData", accountData);
+    // console.log("data", data);
 
     return (
         <View style={styles.container}>

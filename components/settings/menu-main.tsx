@@ -14,6 +14,7 @@ import { ShieldCheckIcon } from "@solar-icons/react-native/bold/shield-check";
 import { UserIcon } from "@solar-icons/react-native/bold/user";
 import { DatabaseIcon } from "@solar-icons/react-native/bold/database";
 import { UserProfile } from "@/lib/types";
+import { ShieldUserIcon } from '@solar-icons/react-native/bold/shield-user'
 import { AltArrowLeftIcon } from "@solar-icons/react-native/outline/alt-arrow-left";
 import { AltArrowRightIcon as AltArrowRight } from "@solar-icons/react-native/outline/alt-arrow-right";
 import { useRouter } from "expo-router";
@@ -114,6 +115,24 @@ export default function Menu({
                     <UserIcon size={24} color="#eee" />
                     <TextDefault style={styles.textDefault}>
                         Informações da conta
+                    </TextDefault>
+                </Pressable>
+                <Pressable
+                    style={({ pressed }) => [
+                        styles.button,
+                        {
+                            backgroundColor: pressed
+                                ? "rgba(255, 255, 255, 0.05)"
+                                : "transparent",
+                        },
+                    ]}
+                    onPress={() => {
+                        router.push("/(app)/settings/sessions");
+                    }}
+                >
+                    <ShieldUserIcon size={24} color="#eee" />
+                    <TextDefault style={styles.textDefault}>
+                        Suas sessões
                     </TextDefault>
                 </Pressable>
                 <View style={styles.divider} />

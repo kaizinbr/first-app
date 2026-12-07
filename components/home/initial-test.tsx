@@ -1,22 +1,21 @@
 import * as React from "react";
-import { View, Text, useWindowDimensions, StyleSheet } from "react-native";
-import { TabView, SceneMap, TabBar } from "react-native-tab-view";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { UserProfile } from "@/lib/types";
-import { Tabs, MaterialTabBar } from "react-native-collapsible-tab-view";
+import { MaterialTabBar, Tabs } from "react-native-collapsible-tab-view";
 
-import PostsRoute from "@/components/profile/posts";
-import ProfileHeader from "@/components/profile/header";
 import AboutRoute from "@/components/profile/about";
-import FollowingRoute from "@/components/profile/following";
 import FollowersRoute from "@/components/profile/followers";
+import FollowingRoute from "@/components/profile/following";
+import ProfileHeader from "@/components/profile/header/header";
+import PostsRoute from "@/components/profile/posts";
 
 export function Header() {
     return (
         <View style={styles.scene1}>
             <View style={styles.header}>
-                                <View style={styles.colorOne}></View>
-                            </View>
+                <View style={styles.colorOne}></View>
+            </View>
         </View>
     );
 }
@@ -61,7 +60,7 @@ export default function Inicio({ data }: { data: UserProfile }) {
 
     return (
         <Tabs.Container
-            renderHeader={() => <ProfileHeader data={data} />} 
+            renderHeader={() => <ProfileHeader data={data} />}
             renderTabBar={renderTabBar}
         >
             <Tabs.Tab name="reviews" label="Reviews">
@@ -92,7 +91,7 @@ const styles = StyleSheet.create({
         // Adicione o resto do seu estilo de header aqui
     },
     textDefault: {
-        color: "#eee", 
+        color: "#eee",
         fontSize: 16,
     },
 

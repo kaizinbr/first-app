@@ -112,15 +112,15 @@ export default function BannerBg({
                 transparent={true}
                 onRequestClose={() => setShowModal(false)}
             >
-                <Pressable
+                {banner_url && (<Pressable
                     style={styles.modalBackground}
                     onPress={() => setShowModal(false)}
                 >
                     <Image
-                        source={{ uri: avatar_url }}
+                        source={{ uri: banner_url }}
                         style={styles.modalImage}
                     />
-                </Pressable>
+                </Pressable>)}
             </Modal>
         </>
     );
