@@ -56,6 +56,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
+    "react-native-collapsible-tab": "^0.1.5",
     "react-native-collapsible-tab-view": "^8.0.1",
     "react-native-enriched": "^0.4.1",
     "react-native-enriched-markdown": "^0.6.0",
