@@ -4,6 +4,7 @@ import { SquircleView } from "expo-squircle-view";
 import { LinearGradient } from "expo-linear-gradient";
 import { darkenColor } from "@/lib/util/workWithColors";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import TextDefault from "@/components/core/text-core";
 
 interface SavedLyrics {
     trackId: string;
@@ -52,19 +53,19 @@ export default function LyricsCard({
                         style={styles.albumArt}
                     />
                     <View style={{ flex: 1 }}>
-                        <Text style={styles.trackName} numberOfLines={1}>
+                        <TextDefault style={styles.trackName} numberOfLines={1}>
                             {saved.trackName}
-                        </Text>
-                        <Text style={styles.artistName} numberOfLines={1}>
+                        </TextDefault>
+                        <TextDefault style={styles.artistName} numberOfLines={1}>
                             {saved.artistNames}
-                        </Text>
+                        </TextDefault>
                     </View>
                 </View>
 
                 <View style={styles.linesWrapper}>
                     {selectedLines.map((words, index) => (
                         <View key={index}>
-                            <Text style={styles.pillText}>{words}</Text>
+                            <TextDefault style={styles.pillText}>{words}</TextDefault>
                         </View>
                     ))}
                 </View>

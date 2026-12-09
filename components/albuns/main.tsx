@@ -21,7 +21,7 @@ import WishlistAlbumBtn from "@/components/albuns/wishlist-album-btn";
 import FixedHeader from "@/components/core/fixed-header";
 import { Album, UserProfile } from "@/lib/types";
 import MoreFromArtist from "@/components/albuns/aditionals/more-from-artist";
-import { useAlbum } from "@/lib/queries/album";
+import { useAlbum, useAlbumAMData } from "@/lib/queries/album";
 
 import { TabOverlay } from "@/components/core/tab-overlay";
 
@@ -40,6 +40,12 @@ export default function AlbumScreen({
     const router = useRouter();
 
     const { data: albumD, refetch } = useAlbum(albumData.id);
+    const { data: amData, refetch: refetchAM } = useAlbumAMData(
+        albumData.id,
+        albumData.external_ids?.isrc || "",
+        albumData.artists[0]?.name || "",
+        albumData.name || ""
+    );
 
     const scrollY = useSharedValue(0);
 
@@ -129,6 +135,7 @@ export default function AlbumScreen({
                     <RefreshControl
                         refreshing={refreshing}
                         onRefresh={() => {
+                            refetchAM();
                             setRefreshing(true);
                             refetch();
                             setRefreshing(false);
@@ -154,7 +161,7 @@ export default function AlbumScreen({
                     palette={palette}
                 />
 
-                <AlbumData data={albumData} />
+                <AlbumData data={albumData} am={amData} />
 
                 <Tracklist albumTracks={albumData.tracks.items} />
                 <AlbumExtraData data={albumData} />

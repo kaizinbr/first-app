@@ -56,7 +56,7 @@ export function useBannerPicker(initialBanner: string) {
     const [avatarAsset, setAvatarAsset] =
         useState<ImagePicker.ImagePickerAsset | null>(null);
 
-    const pickImage = useCallback(async () => {
+    const pickImage = useCallback(async ( type: "pic" | "gif" = "pic" ) => {
         if (AppState.currentState !== "active") return;
 
         // Pequeno delay pra garantir que a Activity está pronta
@@ -75,9 +75,10 @@ export function useBannerPicker(initialBanner: string) {
 
         const result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ["images"],
-            allowsEditing: true,
-            aspect: [3, 1],
-            quality: 1,
+            allowsEditing: type === "pic" ? true : false,
+            aspect: [2.5, 1],
+            quality: 1.0,
+            
         });
 
         if (result.canceled) return;

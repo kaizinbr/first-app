@@ -7,7 +7,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { View, Text, StyleSheet, Image, Pressable } from "react-native";
 import TextDefault from "@/components/core/text-core";
-import { Album, Palette, UserProfile, ArtistResponse } from "@/lib/types";
+import { Album, Palette, Track, ArtistResponse } from "@/lib/types";
 import { selectRightColor } from "@/lib/util/selectRightColor";
 import {
     lightenColor,
@@ -25,18 +25,22 @@ export default function FixedHeader({
     mainColor,
     data,
     scrollY,
-    type
+    type,
+    headerMaxHeight = 400,
+    headerMinHeight = 50,
 }: {
     mainColor: string;
-    data: Album | ArtistResponse;
+    data: Album | ArtistResponse | Track;
     scrollY: any;
-    type?: "album" | "artist" | "review";
+    type?: "album" | "artist" | "review" | "track";
+    headerMaxHeight?: number;
+    headerMinHeight?: number;
 }) {
     const router = useRouter();
     const insets = useSafeAreaInsets();
 
-    const HEADER_MAX_HEIGHT = 400; // Tamanho total da área do gradiente
-    const HEADER_MIN_HEIGHT = insets.top + 50; // Tamanho da barrinha que vai ficar fixa
+    const HEADER_MAX_HEIGHT = headerMaxHeight; // Tamanho total da área do gradiente
+    const HEADER_MIN_HEIGHT = headerMinHeight; // Tamanho da barrinha que vai ficar fixa
     const SCROLL_DISTANCE = HEADER_MAX_HEIGHT - HEADER_MIN_HEIGHT;
 
     const onScroll = useAnimatedScrollHandler((event) => {

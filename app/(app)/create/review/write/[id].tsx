@@ -1,4 +1,5 @@
 import WriteReviewPage from "@/components/reviews/create/main-write";
+import api from "@/lib/api";
 import type { Palette } from "@/lib/types";
 import { Album } from "@/lib/types";
 import { DraftStorage, useReviewSession } from "@/store/reviewSessionStore";
@@ -6,7 +7,6 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { getColors } from "react-native-image-colors";
-import api from "@/lib/api";
 
 export default function TracksPage() {
     const { id } = useLocalSearchParams<{ id: string }>();
@@ -33,7 +33,7 @@ export default function TracksPage() {
     useEffect(() => {
         const fetchReviewData = async () => {
             try {
-                const response = await api.get(`/albuns/${id}`);
+                const response = await api.get(`/albums/${id}`);
 
                 setAlbum(response.data);
 

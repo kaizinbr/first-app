@@ -12,12 +12,57 @@ import {
 import TextDefault from "@/components/core/text-core";
 import { Track } from "@/lib/types";
 import TrackItem from "@/components/albuns/track-item";
+import { useRouter } from "expo-router";
+
+import { VinylRecordIcon } from "@solar-icons/react-native/bold/vinyl-record";
 
 export default function Tracklist({ albumTracks }: { albumTracks: Track[] }) {
+    const router = useRouter();
+
+    const discCount = albumTracks.reduce((acc, track) => {
+        if (!acc.includes(track.disc_number)) {
+            acc.push(track.disc_number);
+        }
+        return acc;
+    }, [] as number[]).length;
+
+    // console.log("Disc count:", discCount);
+
+    const discTracksMap = albumTracks.reduce(
+        (acc, track) => {
+            if (!acc[track.disc_number]) {
+                acc[track.disc_number] = [];
+            }
+            acc[track.disc_number].push(track);
+            return acc;
+        },
+        {} as Record<number, Track[]>,
+    );
+    // console.log("Disc tracks map:", discTracksMap);
+
     return (
         <View style={[styles.container]}>
-            <View style={{ marginTop: 24 }}>
-                <View style={styles.trackRow}>
+            {Object.entries(discTracksMap).map(([discNumber, tracks]) => (
+                <View key={discNumber} style={{ marginBottom: 16 }}>
+                    <View
+                        style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            gap: 4,
+                            marginBottom: 8,
+                        }}
+                    >
+                        {discCount > 1 && (
+                            <>
+                                <VinylRecordIcon color="#777" size={16} />
+
+                                <TextDefault style={styles.listHeaderText}>
+                                    Disco {discNumber}
+                                </TextDefault>
+                            </>
+                        )}
+                    </View>
+                    <View style={styles.trackRow}>
                     <View style={styles.numberColumn}>
                         <TextDefault style={styles.listHeaderText}>
                             #
@@ -39,16 +84,20 @@ export default function Tracklist({ albumTracks }: { albumTracks: Track[] }) {
                         </TextDefault>
                     </View>
                 </View>
-                {albumTracks.map((track) => (
-                    <TrackItem
-                        key={track.id}
-                        track={track}
-                        onPress={() =>
-                            console.log(`Tocar música ${track.name}`)
-                        }
-                    />
-                ))}
-            </View>
+                    {tracks.map((track) => (
+                        <TrackItem
+                            key={track.id}
+                            track={track}
+                            onPress={() => {
+                                router.push({
+                                    pathname: `/(app)/(tabs)/(ahome)/track/[id]`,
+                                    params: { id: track.id },
+                                });
+                            }}
+                        />
+                    ))}
+                </View>
+            ))}
         </View>
     );
 }
@@ -58,7 +107,7 @@ const styles = StyleSheet.create({
         flex: 1,
         paddingHorizontal: 16,
         backgroundColor: "transparent",
-        marginBottom: 16,
+        marginVertical: 16,
         zIndex: 10,
     },
     albumArt: {
@@ -96,7 +145,7 @@ const styles = StyleSheet.create({
         borderBottomColor: "rgba(255,255,255,0.05)",
     },
     numberColumn: {
-        width: 40, // Largura fixa para manter todos os números alinhados
+        width: 32, // Largura fixa para manter todos os números alinhados
         alignItems: "flex-start",
     },
     listHeaderText: {

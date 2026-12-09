@@ -10,7 +10,7 @@ import {
     Dimensions,
 } from "react-native";
 import TextDefault from "@/components/core/text-core";
-import { Album } from "@/lib/types";
+import { Album, AppleMusicAlbum } from "@/lib/types";
 import { useRouter } from "expo-router";
 import * as Linking from "expo-linking";
 
@@ -25,7 +25,13 @@ import Animated, {
 } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
 
-export default function AlbumData({ data }: any) {
+export default function AlbumData({
+    data,
+    am,
+}: {
+    data: Album;
+    am: AppleMusicAlbum | null;
+}) {
     const router = useRouter();
 
     const [expanded, setExpanded] = useState(false);
@@ -73,7 +79,7 @@ export default function AlbumData({ data }: any) {
                     Ouça no Spotify
                 </TextDefault>
             </Pressable>
-            {data.lastfmData?.wiki && (
+            {am! && am.description?.full ? (
                 <View style={{ zIndex: 10 }}>
                     <Pressable style={styles.sec} onPress={toggleWiki}>
                         <Animated.View
@@ -95,7 +101,7 @@ export default function AlbumData({ data }: any) {
                                 }}
                             >
                                 <TextDefault style={styles.descriptionText}>
-                                    {data.lastfmData?.wiki?.content}
+                                    {am.description.full}
                                 </TextDefault>
                             </View>
 
@@ -114,6 +120,49 @@ export default function AlbumData({ data }: any) {
                         </Animated.View>
                     </Pressable>
                 </View>
+            ) : (
+                data.lastfmData?.wiki && (
+                    <View style={{ zIndex: 10 }}>
+                        <Pressable style={styles.sec} onPress={toggleWiki}>
+                            <Animated.View
+                                style={[{ overflow: "hidden" }, wikiStyle]}
+                            >
+                                <View
+                                    style={{
+                                        position: "absolute",
+                                        top: 0,
+                                        left: 0,
+                                        right: 0,
+                                    }}
+                                    onLayout={(e) => {
+                                        const h = e.nativeEvent.layout.height;
+                                        setFullHeight(h);
+                                        wikiHeight.value = expanded
+                                            ? h
+                                            : Math.min(h, 80);
+                                    }}
+                                >
+                                    <TextDefault style={styles.descriptionText}>
+                                        {data.lastfmData?.wiki?.content}
+                                    </TextDefault>
+                                </View>
+
+                                {fullHeight > 80 && !expanded && (
+                                    <LinearGradient
+                                        colors={["transparent", "#212223"]}
+                                        style={{
+                                            position: "absolute",
+                                            bottom: 0,
+                                            left: 0,
+                                            right: 0,
+                                            height: 40,
+                                        }}
+                                    />
+                                )}
+                            </Animated.View>
+                        </Pressable>
+                    </View>
+                )
             )}
         </View>
     );

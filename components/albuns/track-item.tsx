@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, Pressable } from "react-native";
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import TextDefault from "@/components/core/text-core";
 
 import { Track } from "@/lib/types";
@@ -20,21 +20,22 @@ export default function TrackItem({
             onPress={onPress}
         >
             <View style={styles.numberColumn}>
-                <TextDefault style={styles.trackNumber}>{track.track_number}</TextDefault>
+                <TextDefault style={styles.trackNumber}>
+                    {track.track_number}
+                </TextDefault>
             </View>
 
             <View style={styles.infoColumn}>
                 <View style={styles.titleLine}>
                     {track.explicit && (
-                            <MaterialIcons
-                                name="explicit"
-                                size={16}
-                                    color="#777"
-                                style={{ marginRight: 4 }}
-                            />
-                        )}
+                        <MaterialIcons
+                            name="explicit"
+                            size={16}
+                            color="#777"
+                            style={{ marginRight: 4 }}
+                        />
+                    )}
                     <TextDefault style={styles.trackTitle} numberOfLines={1}>
-                    
                         {track.name}
                     </TextDefault>
                 </View>
@@ -50,9 +51,6 @@ export default function TrackItem({
                         .toFixed(0)
                         .padStart(2, "0")}
                 </TextDefault>
-                {/* <Pressable style={{ marginLeft: 16 }}>
-                    <Icon type="more-vertical" color="#777" size={20} />
-                </Pressable> */}
             </View>
         </Pressable>
     );
@@ -66,7 +64,7 @@ const styles = StyleSheet.create({
         width: "100%",
     },
     numberColumn: {
-        width: 40, // Largura fixa para manter todos os números alinhados
+        width: 32, // Largura fixa para manter todos os números alinhados
         alignItems: "flex-start",
     },
     trackNumber: {

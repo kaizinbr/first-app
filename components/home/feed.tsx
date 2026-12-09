@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
 //     useEffect(() => {
 //         const fetchFeedData = async () => {
 //             try {
-//                 const response = await api.get(`/albuns/${review.album_id}`);
+//                 const response = await api.get(`/albums/${review.album_id}`);
 //                 setReviewAlbum(response.data);
 //                 // console.log("Feed data fetched successfully:", response.data);
 //                 // console.log("total reviews:", feedData!.totalReviews);

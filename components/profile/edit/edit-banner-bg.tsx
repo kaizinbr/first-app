@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Modal, View } from "react-native";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,20 +7,27 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { ColorThiefColorData } from "expo-color-thief-native";
 import usePalette from "@/lib/util/usePalette";
 import { selectBackgroundColor } from "@/lib/util/selectRightColor";
-import { TrashBinMinimalisticIcon } from '@solar-icons/react-native/linear/trash-bin-minimalistic'
+import { TrashBinMinimalisticIcon } from "@solar-icons/react-native/linear/trash-bin-minimalistic";
 import { GalleryWideIcon } from "@solar-icons/react-native/linear/gallery-wide";
+
+import {
+    BottomSheetBackdrop,
+    BottomSheetModal,
+    BottomSheetView,
+} from "@gorhom/bottom-sheet";
+import TextDefault from "@/components/core/text-core";
 
 export default function EditBannerBg({
     avatar_url,
     banner_url,
     palette,
     onPickBanner,
-    setBannerNull
+    setBannerNull,
 }: {
     avatar_url: string;
     banner_url: string | null;
     palette: ColorThiefColorData[];
-    onPickBanner: () => void;
+    onPickBanner: (type: "pic" | "gif") => void;
     setBannerNull: () => void;
 }) {
     const insets = useSafeAreaInsets();
@@ -52,7 +59,16 @@ export default function EditBannerBg({
         fetchColors();
     }, [avatar_url, palette, isLoading]);
 
-    const [showModal, setShowModal] = useState(false);
+    const sheetRef = useRef<BottomSheetModal>(null);
+    const snapPoints = useMemo(() => ["45%", "100%"], []);
+
+    const openSheet = useCallback(() => {
+        sheetRef.current?.present();
+    }, []);
+
+    const closeSheet = useCallback(() => {
+        sheetRef.current?.close();
+    }, []);
 
     return (
         <>
@@ -65,20 +81,22 @@ export default function EditBannerBg({
                 colors={["rgba(0,0,0,0.6)", "transparent"]}
                 style={[StyleSheet.absoluteFill, { height: 164 }]}
             />
-            {banner_url && (<Pressable
-                style={{
-                    position: "absolute",
-                    top: 8 ,
-                    left: 8,
-                    zIndex: 10,
-                    backgroundColor: "rgba(128, 101, 239, 0.8)",    
-                    padding: 8,
-                    borderRadius: 999,
-                }}
-                onPress={setBannerNull}
-            >
-                <TrashBinMinimalisticIcon size={18} color="#eee" />
-            </Pressable>)}
+            {banner_url && (
+                <Pressable
+                    style={{
+                        position: "absolute",
+                        top: 8,
+                        left: 8,
+                        zIndex: 10,
+                        backgroundColor: "rgba(128, 101, 239, 0.8)",
+                        padding: 8,
+                        borderRadius: 999,
+                    }}
+                    onPress={setBannerNull}
+                >
+                    <TrashBinMinimalisticIcon size={18} color="#eee" />
+                </Pressable>
+            )}
             <Pressable
                 style={{
                     width: "100%",
@@ -88,7 +106,8 @@ export default function EditBannerBg({
                     left: 0,
                 }}
                 onPress={() => {
-                    onPickBanner();
+                    // onPickBanner();
+                    openSheet();
                 }}
             >
                 {banner_url && (
@@ -122,6 +141,67 @@ export default function EditBannerBg({
                     }}
                 />
             </Pressable>
+
+            <BottomSheetModal
+                ref={sheetRef}
+                snapPoints={snapPoints}
+                enablePanDownToClose
+                topInset={insets.top}
+                enableDynamicSizing={false}
+                enableOverDrag
+                backgroundStyle={{
+                    backgroundColor: "#161718",
+                    borderRadius: 32,
+                }}
+                handleIndicatorStyle={{ backgroundColor: "#555" }}
+                backdropComponent={(props) => (
+                    <BottomSheetBackdrop
+                        {...props}
+                        disappearsOnIndex={-1}
+                        appearsOnIndex={0}
+                    />
+                )}
+            >
+                <BottomSheetView
+                    style={{
+                        flex: 1,
+                        backgroundColor: "#161718",
+                        borderRadius: 32,
+                    }}
+                >
+                    <Pressable
+                        onPress={() => {
+                            onPickBanner("pic");
+                            closeSheet();
+                        }}
+                        style={{
+                            padding: 16,
+                            borderBottomWidth: 1,
+                            borderBottomColor: "#222",
+                        }}
+                    >
+                        <TextDefault>Importar imagem</TextDefault>
+                        <TextDefault style={{ marginTop: 4, color: "#777", fontSize: 12 }}>
+                            Você poderá cortar a imagem no formato de banner. Recomendamos imagens com proporção 2.5:1, como 1250x500px.
+                        </TextDefault>
+                    </Pressable>
+                    <Pressable
+                        onPress={() => {
+                            onPickBanner("gif");
+                            closeSheet();
+                        }}
+                        style={{
+                            padding: 16,
+                        }}
+                    >
+                        <TextDefault>Importar GIF animado</TextDefault>
+                        <TextDefault style={{ marginTop: 4, color: "#777", fontSize: 12 }}>
+                            Você não poderá cortar o gif, ele precisa ter as
+                            dimensões de banner.
+                        </TextDefault>
+                    </Pressable>
+                </BottomSheetView>
+            </BottomSheetModal>
         </>
     );
 }

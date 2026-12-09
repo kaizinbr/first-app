@@ -49,38 +49,52 @@ export default function BannerBg({
     const [showModal, setShowModal] = useState(false);
 
     return (
-        <>
+        <View style={[styles.gradientContainer]}>
             <LinearGradient
                 colors={[mainColor, "#161718"]}
-                style={[StyleSheet.absoluteFill, { height: 180 }]}
-            />
-
-            <LinearGradient
-                colors={["rgba(0,0,0,0.6)", "transparent"]}
-                style={[StyleSheet.absoluteFill, { height: 180 }]}
+                style={[
+                    StyleSheet.absoluteFill,
+                    {
+                        width: "100%",
+                        height: "100%",
+                    },
+                ]}
             />
             <View
                 style={{
                     width: "100%",
-                    height: 180,
+                    aspectRatio: 2.5 / 1,
                     position: "absolute",
                     top: 0,
                     left: 0,
                 }}
             >
                 {banner_url && (
-                    <Pressable
-                        onPress={() => {
-                            setShowModal(true);
-                        }}
-                    >
-                        <Image
-                            source={{ uri: banner_url }}
-                            contentFit="cover"
-                            transition={200}
-                            style={{ width: "100%", height: "100%" }}
+                    <>
+                        <Pressable
+                            onPress={() => {
+                                setShowModal(true);
+                            }}
+                        >
+                            <Image
+                                source={{ uri: banner_url }}
+                                contentFit="cover"
+                                transition={200}
+                                style={{ width: "100%", height: "100%" }}
+                            />
+                        </Pressable>
+                        <LinearGradient
+                            colors={["transparent", "#161718"]}
+                            style={{
+                                position: "absolute",
+                                bottom: 0,
+                                left: 0,
+                                right: 0,
+                                height: 120,
+                                pointerEvents: "none",
+                            }}
                         />
-                    </Pressable>
+                    </>
                 )}
                 {/* <LinearGradient
                     colors={["rgba(0,0,0,0.45)", "rgba(0,0,0,0)"]}
@@ -93,17 +107,6 @@ export default function BannerBg({
                         pointerEvents: "none",
                     }}
                 /> */}
-                <LinearGradient
-                    colors={["transparent", "#161718"]}
-                    style={{
-                        position: "absolute",
-                        bottom: 0,
-                        left: 0,
-                        right: 0,
-                        height: 120,
-                        pointerEvents: "none",
-                    }}
-                />
             </View>
 
             <Modal
@@ -112,17 +115,19 @@ export default function BannerBg({
                 transparent={true}
                 onRequestClose={() => setShowModal(false)}
             >
-                {banner_url && (<Pressable
-                    style={styles.modalBackground}
-                    onPress={() => setShowModal(false)}
-                >
-                    <Image
-                        source={{ uri: banner_url }}
-                        style={styles.modalImage}
-                    />
-                </Pressable>)}
+                {banner_url && (
+                    <Pressable
+                        style={styles.modalBackground}
+                        onPress={() => setShowModal(false)}
+                    >
+                        <Image
+                            source={{ uri: banner_url }}
+                            style={styles.modalImage}
+                        />
+                    </Pressable>
+                )}
             </Modal>
-        </>
+        </View>
     );
 }
 
@@ -143,7 +148,9 @@ const styles = StyleSheet.create({
         top: 0,
         left: 0,
         right: 0,
-        zIndex: 0, // Fica atrás do ScrollView
+        zIndex: 0,
+        width: "100%",
+        aspectRatio: 2.5 / 1,
     },
     blob: {
         // position: "absolute",
@@ -226,7 +233,8 @@ const styles = StyleSheet.create({
     modalImage: {
         width: "100%",
         height: "auto",
-        aspectRatio: 3 / 1,
+        // minHeight: 200,
+        aspectRatio: 2.5 / 1,
         borderRadius: 12,
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 10 },

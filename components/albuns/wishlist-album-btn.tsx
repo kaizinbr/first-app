@@ -2,25 +2,20 @@ import { useEffect, useState } from "react";
 import { Pressable, StyleSheet } from "react-native";
 
 import api from "@/lib/api";
-import { Playlist2Icon } from "@solar-icons/react-native/bold/playlist-2";
-import { MusicLibraryIcon } from '@solar-icons/react-native/bold/music-library'
 import { Album } from "@/lib/types";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { MusicLibraryIcon } from "@solar-icons/react-native/bold/music-library";
 import Animated, {
-    Extrapolation,
-    interpolate,
-    useAnimatedScrollHandler,
     useAnimatedStyle,
     useSharedValue,
-    withSpring,
+    withSpring
 } from "react-native-reanimated";
-
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function WishlistAlbumBtn({
     albumData,
     size,
     mainColor,
-    tabBarHeight
+    tabBarHeight,
 }: {
     albumData: Album;
     size: number;
@@ -36,7 +31,7 @@ export default function WishlistAlbumBtn({
         async function checkIfFavorite() {
             try {
                 const response = await api.get(
-                    `/albuns/${albumData.id}/wishlist`,
+                    `/albums/${albumData.id}/wishlist`,
                 );
                 // console.log("Resposta do favorito:", response);
                 setIsWishlisted(response.data.isWishlisted);
@@ -51,13 +46,13 @@ export default function WishlistAlbumBtn({
     const toggleWishlist = async () => {
         try {
             if (isWishlisted) {
-                await api.delete(`/albuns/${albumData.id}/wishlist`, {
+                await api.delete(`/albums/${albumData.id}/wishlist`, {
                     data: {
                         id: albumData.id,
                     },
                 });
             } else {
-                await api.post(`/albuns/${albumData.id}/wishlist`, {
+                await api.post(`/albums/${albumData.id}/wishlist`, {
                     albumID: albumData.id,
                     albumName: albumData.name,
                     artistName: albumData.artists[0].name,
@@ -84,7 +79,7 @@ export default function WishlistAlbumBtn({
                     bottom: tabBarHeight + 8,
                     position: "absolute",
                     right: 16,
-                            zIndex: 9999,
+                    zIndex: 9999,
                 },
             ]}
         >

@@ -106,6 +106,11 @@ export interface Album {
     artists: Artist[];
     available_markets: string[];
     external_urls: ExternalUrls;
+    external_ids: {
+        isrc?: string;
+        upc?: string;
+    };
+    genres?: string[];
     href: string;
     id: string;
     images: Image[];
@@ -129,9 +134,165 @@ export interface Album {
     lastfmData?: LastfmAlbumInfo | null;
 }
 
+
+
 // Track
 export interface ExternalIds {
     isrc: string;
+}
+
+export interface AppleMusicArtwork {
+    link: string;
+    template_link: string;
+    width: number;
+    height: number;
+    background_color: string;
+}
+
+export interface AppleMusicArtist {
+    id: string;
+    name: string;
+    link: string;
+    genres: string[];
+    origin: string;
+    born_or_formed: string;
+    is_group: boolean;
+    bio: string | null;
+    description: string | null;
+    artwork: AppleMusicArtwork;
+    editorial_artwork: Record<string, string> | null;
+    motion_artwork: Record<string, unknown> | null;
+}
+
+export interface AppleMusicAlbumDescription {
+    title: string | null;
+    tagline: string;
+    short: string;
+    full: string;
+}
+
+export interface AppleMusicAlbum {
+    id: string;
+    name: string;
+    link: string;
+    artist_name: string;
+    release_type: string;
+    record_label: string;
+    copyright: string;
+    upc: string;
+    release_date: string;
+    track_count: number;
+    genres: string[];
+    audio_traits: string[];
+    is_single: boolean;
+    is_compilation: boolean;
+    is_complete: boolean;
+    is_prerelease: boolean;
+    is_mastered_for_itunes: boolean;
+    is_explicit: boolean;
+    is_clean_version: boolean;
+    description: AppleMusicAlbumDescription;
+    artwork: AppleMusicArtwork;
+    editorial_artwork: Record<string, string> | null;
+    motion_artwork: Record<string, unknown> | null;
+    classical_link: string | null;
+}
+
+export interface AppleMusicGenre {
+    id: string;
+    name: string;
+    link: string;
+    parent_id: string | null;
+    parent_name: string | null;
+}
+
+export interface AppleMusicTrackData {
+    id: string;
+    name: string;
+    link: string;
+    artist_name: string;
+    album_id: string;
+    album_name: string;
+    album_artist_name: string;
+    composer_name: string;
+    isrc: string;
+    release_date: string;
+    duration_ms: number;
+    duration: string;
+    track_number: number;
+    disc_number: number;
+    genres: string[];
+    audio_language: string;
+    audio_traits: string[];
+    is_explicit: boolean;
+    is_clean_version: boolean;
+    has_lyrics: boolean;
+    has_time_synced_lyrics: boolean;
+    is_apple_digital_master: boolean;
+    is_mastered_for_itunes: boolean;
+    is_sing_along_available: boolean;
+    lyrics_excerpt: string;
+    preview_link: string;
+    description: string | null;
+    artwork: AppleMusicArtwork;
+}
+
+export interface AppleMusicVideo {
+    id: string;
+    name: string;
+    link: string;
+    artist_name: string;
+    album_name: string | null;
+    album_artist_name: string | null;
+    isrc: string;
+    release_date: string;
+    duration_ms: number;
+    duration: string;
+    track_number: number | null;
+    disc_number: number | null;
+    genres: string[];
+    video_traits: string[] | null;
+    has_4k: boolean;
+    has_hdr: boolean;
+    is_explicit: boolean;
+    is_clean_version: boolean;
+    preview: {
+        video_link: string;
+        artwork: AppleMusicArtwork;
+    };
+    description: string | null;
+    artwork: AppleMusicArtwork;
+}
+
+export interface AppleMusicRadioStation {
+    id: string;
+    name: string;
+    link: string;
+    kind: string;
+    provider_name: string | null;
+    media_kind: string;
+    stream_type: string | null;
+    episode_number: number | null;
+    air_time: string | null;
+    duration_ms: number | null;
+    duration: string | null;
+    broadcast: string | null;
+    is_live: boolean;
+    is_explicit: boolean;
+    requires_subscription: boolean;
+    description: string | null;
+    artwork: AppleMusicArtwork;
+    motion_artwork: Record<string, unknown> | null;
+}
+
+export interface AppleMusicTrack extends AppleMusicTrackData {
+    album: AppleMusicAlbum;
+    artists: AppleMusicArtist[];
+    composers: AppleMusicArtist[];
+    primary_genre: AppleMusicGenre;
+    music_videos: AppleMusicVideo[];
+    radio_station: AppleMusicRadioStation;
+    other_versions: AppleMusicTrackData[];
 }
 
 export interface Track {
@@ -153,6 +314,7 @@ export interface Track {
     track_number: number;
     type: string;
     uri: string;
+    am?: AppleMusicTrack;
 }
 
 // Search Results
@@ -444,4 +606,19 @@ export interface Session {
     ipAddress?: string | null | undefined;
     userAgent?: string | null | undefined;
     createdAt: string | Date;
+}
+
+export interface Lyrics {
+    error: boolean;
+    syncType: "LINE_SYNCED" | "UNSYNCED";
+    lines: {
+        startTimeMs: string;
+        words: string;
+        syllables: {
+            startTimeMs: string;
+            words: string;
+        }[];
+        endTimeMs: string;
+        transliteratedWords: string;
+    }[];
 }

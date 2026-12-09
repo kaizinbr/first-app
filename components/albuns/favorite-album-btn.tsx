@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { Pressable, StyleSheet } from "react-native";
 
 import api from "@/lib/api";
-import { StarIcon } from '@solar-icons/react-native/bold/star'
-import { StarIcon as Star } from "@solar-icons/react-native/outline/star";
 import { Album } from "@/lib/types";
+import { StarIcon } from "@solar-icons/react-native/bold/star";
+import { StarIcon as Star } from "@solar-icons/react-native/outline/star";
 
 export default function FavoriteAlbumBtn({
     albumData,
@@ -22,7 +22,7 @@ export default function FavoriteAlbumBtn({
         async function checkIfFavorite() {
             try {
                 const response = await api.get(
-                    `/albuns/${albumData.id}/favorite`,
+                    `/albums/${albumData.id}/favorite`,
                 );
                 // console.log("Resposta do favorito:", response);
                 setIsFavorite(response.data.isFavorite);
@@ -37,13 +37,13 @@ export default function FavoriteAlbumBtn({
     const toggleFavorite = async () => {
         try {
             if (isFavorite) {
-                await api.delete(`/albuns/${albumData.id}/favorite`, {
+                await api.delete(`/albums/${albumData.id}/favorite`, {
                     data: {
                         id: albumData.id,
                     },
                 });
             } else {
-                await api.post(`/albuns/${albumData.id}/favorite`, {
+                await api.post(`/albums/${albumData.id}/favorite`, {
                     albuns: {
                         id: albumData.id,
                         src: albumData.images[0].url,

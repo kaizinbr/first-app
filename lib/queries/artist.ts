@@ -25,7 +25,7 @@ export function useArtist(id: string) {
     });
 }
 
-type AlbunsPage = {
+type AlbumsPage = {
     next: string | null;
     page: number;
     items: Album[];
@@ -40,13 +40,13 @@ export function useArtistAlbuns(
     limit: number = 50,
 ) {
     const queryClient = useQueryClient();
-    const queryKey = ["artist", id, "albuns"];
+    const queryKey = ["artist", id, "albums"];
 
     const query = useInfiniteQuery({
         queryKey,
         queryFn: async ({ pageParam }) => {
-            const { data } = await api.get<AlbunsPage>(
-                `/artists/${id}/albuns`,
+            const { data } = await api.get<AlbumsPage>(
+                `/artists/${id}/albums`,
                 {
                     params: { p: pageParam },
                 },
@@ -60,7 +60,7 @@ export function useArtistAlbuns(
     });
 
     const refresh = async () => {
-        queryClient.setQueryData<InfiniteData<AlbunsPage, number>>(
+        queryClient.setQueryData<InfiniteData<AlbumsPage, number>>(
             queryKey,
             (old) =>
                 old
@@ -82,9 +82,9 @@ export function useArtistAlbunsRelative(
     limit: number = 50,
 ) {
     return useQuery({
-        queryKey: ["artist", id, "albuns-relative"],
+        queryKey: ["artist", id, "albums-relative"],
         queryFn: async ({ signal }) => {
-            const { data } = await api.get(`/artists/${id}/albuns`, {
+            const { data } = await api.get(`/artists/${id}/albums`, {
                 params: { market: "BR", offset, limit },
                 signal,
             });

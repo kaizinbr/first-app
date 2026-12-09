@@ -47,8 +47,6 @@ export default function EditProfileHeader({
 
     return (
         <>
-            {/* <ProfileHeaderBG avatar_url={avatar} palette={palette} /> */}
-
             <View style={styles.header}>
                 <SquircleView
                     cornerSmoothing={100}

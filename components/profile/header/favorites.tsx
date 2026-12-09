@@ -44,6 +44,33 @@ export default function FavoriteAlbums({ data }: { data: UserProfile }) {
                         listKey="albuns"
                     />
                 </View>
+                // <View
+                //         style={{ flexDirection: "row", paddingHorizontal: 8 }}
+                //     >
+                //         {data.albuns.map((album, index) => (
+                //             <View
+                //                 key={album.src}
+                //                 style={{
+                //                     width: itemSize,
+                //                     aspectRatio: 1,
+                //                     borderRadius: 8,
+                //                     left: -(itemSize * 0.6 * index),
+                //                     zIndex: data.albuns.length - index,
+                //                     elevation: data.albuns.length - index,
+                //                     boxShadow: "4px 2px 10px rgba(0, 0, 0, 0.5)",
+                //                 }}
+                //             >
+                //                 <Image
+                //                     source={{ uri: album.src }}
+                //                     style={{
+                //                         width: "100%",
+                //                         aspectRatio: 1,
+                //                         borderRadius: 8,
+                //                     }}
+                //                 />
+                //             </View>
+                //         ))}
+                //     </View>
             )}
         </View>
     );

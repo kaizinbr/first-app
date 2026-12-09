@@ -17,6 +17,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { SquircleView } from "expo-squircle-view";
 
+import VinylRecord from "@/components/profile/header/vinyl-record";
+
 export default function PlayingOnLastFM({
     data,
     expanded,
@@ -26,6 +28,8 @@ export default function PlayingOnLastFM({
 }) {
     const router = useRouter();
     const isFocused = useIsFocused();
+
+    const albumSize = expanded ? 48 : 36;
 
     const { data: playing, isError } = useQuery({
         queryKey: ["lastfm-playing", data.username],
@@ -109,7 +113,7 @@ export default function PlayingOnLastFM({
                         )
                     }
                 >
-                    <Animated.Image
+                    {/* <Animated.Image
                         key={track.name}
                         entering={FadeIn.duration(400)}
                         source={{
@@ -123,8 +127,26 @@ export default function PlayingOnLastFM({
                             },
                         ]}
                         resizeMode="cover"
-                    />
-                    <View style={{ justifyContent: "center", maxWidth: 232 }}>
+                    /> */}
+                    <View style={{ width: albumSize, height: albumSize }}>
+                        <Animated.Image
+                            source={{ uri: imageUrl }}
+                            style={{
+                                width: "100%",
+                                aspectRatio: 1,
+                                borderRadius: 8,
+                                boxShadow: "4px 2px 10px rgba(0, 0, 0, 0.5)", 
+                                zIndex: 1,
+                            }}
+                        />
+                        <VinylRecord
+                            size={albumSize}
+                            albumArtUri={imageUrl}
+                            spinning={true}
+                            offset={expanded ? 0.6 : 0.4}
+                        />
+                    </View>
+                    <View style={{ justifyContent: "center", flex: 1, marginLeft: expanded ? 32 :16 }}>
                         <TextDefault style={styles.text}>
                             Ouvindo agora
                         </TextDefault>
@@ -179,8 +201,16 @@ const styles = StyleSheet.create({
         alignItems: "center",
         width: "100%",
     },
-    albumArt: { width: 36, height: 36, borderRadius: 4 },
-    text: { color: "#eee", fontSize: 11, fontFamily: "Walsheim" },
+    albumArt: {
+        width: 36,
+        height: 36,
+        borderRadius: 8,
+    },
+    text: {
+        color: "#eee",
+        fontSize: 11,
+        fontFamily: "Walsheim",
+    },
     trackName: {
         color: "#eee",
         fontSize: 14,

@@ -45,7 +45,7 @@ export default function EditFavAlbuns({
             <View>
                 <TextDefault style={styles.title}>Álbuns favoritos</TextDefault>
 
-                <ScrollView
+                <BottomSheetScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
                     contentContainerStyle={styles.albumRowContent}
@@ -82,7 +82,7 @@ export default function EditFavAlbuns({
                     >
                         <AddCircleIcon size={32} color="#8065ef" />
                     </View>
-                </ScrollView>
+                </BottomSheetScrollView>
             </View>
             <View style={{ marginTop: 16, paddingHorizontal: 16 }}>
                 <SearchAlbunsInput
@@ -102,7 +102,7 @@ export default function EditFavAlbuns({
                     paddingHorizontal: 16,
                 }}
             >
-                <ScrollView
+                <BottomSheetScrollView
                     style={{
                         flex: 1,
                     }}
@@ -137,7 +137,7 @@ export default function EditFavAlbuns({
                             </View>
                         </Pressable>
                     ))}
-                </ScrollView>
+                </BottomSheetScrollView>
             </View>
         </BottomSheetView>
     );
