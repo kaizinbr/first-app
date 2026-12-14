@@ -15,21 +15,17 @@ import usePalette from "@/lib/util/usePalette";
 export default function ReviewPage() {
     const { id } = useLocalSearchParams();
     console.log("id from params:", id);
-        const { data: reviewData, isPending, isError } = useReview(id as string);
-                const { data: palette } = usePalette(reviewData?.album.images[0].url);
+    const { data: reviewData, isPending, isError } = useReview(id as string);
+    const { data: palette } = usePalette(reviewData?.album.images[0].url);
 
     const [notfound, setNotFound] = useState(false);
 
     const [colors, setColors] = useState<Palette | any>(null);
 
-
     return (
         <>
             {reviewData && palette ? (
-                <ShareReview
-                    reviewData={reviewData}
-                    palette={palette}
-                />
+                <ShareReview reviewData={reviewData} palette={palette} />
             ) : notfound ? (
                 <View style={styles.container}>
                     <View style={{ alignItems: "center", gap: 16 }}>

@@ -103,7 +103,6 @@ export const SlideItem: React.FC<Props> = (props) => {
                                 height: "100%",
                                 alignItems: "flex-start",
                                 justifyContent: "flex-start",
-                                borderRadius: 24,
                                 overflow: "hidden",
                             }}
                             onPress={() =>

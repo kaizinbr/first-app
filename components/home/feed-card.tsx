@@ -26,6 +26,7 @@ import { UserIcon } from "@solar-icons/react-native/bold/user";
 import { VinylRecordIcon } from "@solar-icons/react-native/bold/vinyl-record";
 import { MenuDotsVerticalIcon } from "@solar-icons/react-native/bold/menu-dots-vertical";
 import { TurntableMinimalisticIcon } from "@solar-icons/react-native/bold/turntable-minimalistic";
+import { ForwardRightIcon } from "@solar-icons/react-native/bold/forward-right";
 
 import {
     BottomSheetBackdrop,
@@ -456,6 +457,26 @@ function FeedCard({
                                 </Pressable>
                             </>
                         )}
+                        
+                                                    <Pressable
+                                                        style={({ pressed }) => [
+                                                            styles.optBtn,
+                                                            {
+                                                                backgroundColor: pressed
+                                                                    ? "rgba(255, 255, 255, 0.05)"
+                                                                    : "transparent",
+                                                            },
+                                                        ]}
+                                                        onPress={() => {
+                                                            router.navigate(`/share/${review.id}`);
+                                                            dismiss();
+                                                        }}
+                                                    >
+                                                        <ForwardRightIcon size={24} color="#eee" />
+                                                        <TextDefault style={styles.optText}>
+                                                            Compartilhar para Stories
+                                                        </TextDefault>
+                                                    </Pressable>
                         <ShareLargeBtn
                             type="review"
                             url={`https://whistle.kaizin.work/r/${review.shorten}`}

@@ -16,6 +16,8 @@ import { PenIcon } from "@solar-icons/react-native/bold/pen";
 import { TrashBinMinimalisticIcon } from "@solar-icons/react-native/bold/trash-bin-minimalistic";
 import { UserIcon } from "@solar-icons/react-native/bold/user";
 import { VinylRecordIcon } from "@solar-icons/react-native/bold/vinyl-record";
+import { TurntableMinimalisticIcon } from "@solar-icons/react-native/bold/turntable-minimalistic";
+import { ForwardRightIcon } from "@solar-icons/react-native/bold/forward-right";
 
 import { MenuDotsVerticalIcon } from "@solar-icons/react-native/bold/menu-dots-vertical";
 
@@ -130,7 +132,7 @@ export default function ReviewAlbumScreen({
     });
 
     const bottomSheetRef = useRef<BottomSheetModal>(null);
-    const snapPoints = useMemo(() => ["10%", "85%", "100%"], []);
+    const snapPoints = useMemo(() => ["45%", "85%", "100%"], []);
 
     const openSheet = useCallback(() => {
         bottomSheetRef.current?.present();
@@ -327,7 +329,10 @@ export default function ReviewAlbumScreen({
                 >
                     <BottomSheetView>
                         <BottomSheetScrollView
-                            contentContainerStyle={styles.sheetView}
+                            contentContainerStyle={[
+                                styles.sheetView,
+                                { paddingBottom: insets.bottom },
+                            ]}
                         >
                             {itsMine && (
                                 <>
@@ -365,7 +370,7 @@ export default function ReviewAlbumScreen({
                                         onPress={() => {
                                             router.push({
                                                 pathname:
-                                                    "/(app)/create/review/tracks/[id]",
+                                                    "/create/review/tracks/[id]",
                                                 params: {
                                                     id: reviewData.album_id,
                                                 },
@@ -394,6 +399,25 @@ export default function ReviewAlbumScreen({
                                             : "transparent",
                                     },
                                 ]}
+                                onPress={() => {
+                                    router.navigate(`/share/${reviewData.id}`);
+                                    dismiss();
+                                }}
+                            >
+                                <ForwardRightIcon size={24} color="#eee" />
+                                <TextDefault style={styles.optText}>
+                                    Compartilhar para Stories
+                                </TextDefault>
+                            </Pressable>
+                            <Pressable
+                                style={({ pressed }) => [
+                                    styles.optBtn,
+                                    {
+                                        backgroundColor: pressed
+                                            ? "rgba(255, 255, 255, 0.05)"
+                                            : "transparent",
+                                    },
+                                ]}
                                 onPress={() => {}}
                             >
                                 <FlagIcon size={24} color="#eee" />
@@ -412,8 +436,7 @@ export default function ReviewAlbumScreen({
                                 ]}
                                 onPress={() => {
                                     router.push({
-                                        pathname:
-                                            "/(app)/(tabs)/(ahome)/album/[id]",
+                                        pathname: "/album/[id]",
                                         params: { id: reviewData.album_id },
                                     });
                                     dismiss();
@@ -422,6 +445,34 @@ export default function ReviewAlbumScreen({
                                 <VinylRecordIcon size={24} color="#eee" />
                                 <TextDefault style={styles.optText}>
                                     Ver álbum
+                                </TextDefault>
+                            </Pressable>
+
+                            <Pressable
+                                style={({ pressed }) => [
+                                    styles.optBtn,
+                                    {
+                                        backgroundColor: pressed
+                                            ? "rgba(255, 255, 255, 0.05)"
+                                            : "transparent",
+                                    },
+                                ]}
+                                onPress={() => {
+                                    router.push({
+                                        pathname: `/artist/[id]`,
+                                        params: {
+                                            id: reviewData.album.artists[0].id,
+                                        },
+                                    });
+                                    dismiss();
+                                }}
+                            >
+                                <TurntableMinimalisticIcon
+                                    size={24}
+                                    color="#eee"
+                                />
+                                <TextDefault style={styles.optText}>
+                                    Ver artista
                                 </TextDefault>
                             </Pressable>
                             <Pressable
@@ -435,8 +486,7 @@ export default function ReviewAlbumScreen({
                                 ]}
                                 onPress={() => {
                                     router.push({
-                                        pathname:
-                                            "/(app)/(tabs)/(ahome)/user/[id]",
+                                        pathname: "/user/[id]",
                                         params: {
                                             id: reviewData.Profile.id,
                                         },

@@ -120,7 +120,15 @@ export default function FixedHeader({
             </Pressable>
 
             {data && type === "album" ? (
-                <View style={[styles.favoriteBtn, { top: insets.top + 4, backgroundColor: darkenColor(mainColor, 0.3) }]}>
+                <View
+                    style={[
+                        styles.favoriteBtn,
+                        {
+                            top: insets.top + 4,
+                            backgroundColor: darkenColor(mainColor, 0.3),
+                        },
+                    ]}
+                >
                     <FavoriteAlbumBtn
                         albumData={data as Album}
                         size={24}
@@ -128,7 +136,15 @@ export default function FixedHeader({
                     />
                 </View>
             ) : type === "artist" ? (
-                <View style={[styles.favoriteBtn, { top: insets.top + 4, backgroundColor: darkenColor(mainColor, 0.3) }]}>
+                <View
+                    style={[
+                        styles.favoriteBtn,
+                        {
+                            top: insets.top + 4,
+                            backgroundColor: darkenColor(mainColor, 0.3),
+                        },
+                    ]}
+                >
                     <FavoriteArtistBtn
                         artistData={data as ArtistResponse}
                         size={24}
@@ -141,8 +157,8 @@ export default function FixedHeader({
                 style={[
                     styles.fixedTopBar,
                     {
-                        height: HEADER_MIN_HEIGHT,
-                        paddingTop: insets.top,
+                        // height: HEADER_MIN_HEIGHT,
+                        paddingTop: insets.top + 4,
                     },
                     topBarStyle,
                 ]}

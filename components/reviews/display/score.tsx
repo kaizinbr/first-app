@@ -1,6 +1,7 @@
 import { Text, View, StyleSheet, Pressable } from "react-native";
 import { Review } from "@/lib/types";
 import { ShareIcon } from '@solar-icons/react-native/bold/share'
+import { ForwardRightIcon } from '@solar-icons/react-native/bold/forward-right'
 import { useRouter } from "expo-router";
 
 import TextDefault from "@/components/core/text-core";
@@ -27,7 +28,7 @@ export default function ReviewScore({ review }: { review: Review }) {
                 <Pressable
                     onPress={() => router.navigate(`/share/${review.id}`)}
                 >
-                    <ShareIcon color="#eee" />
+                    <ForwardRightIcon color="#eee" />
                 </Pressable>
             </View>
             <TextDefault style={styles.date}>

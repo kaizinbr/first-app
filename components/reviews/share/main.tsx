@@ -5,7 +5,7 @@ import { Album, Review, ReviewWithAlbum } from "@/lib/types";
 import Feather from "@expo/vector-icons/Feather";
 import { LinkMinimalistic2Icon as LinkMinimalistic2 } from "@solar-icons/react-native/outline/link-minimalistic-2";
 import { SquareShareLineIcon as SquareShareLine } from "@solar-icons/react-native/outline/square-share-line";
-
+import chroma from "chroma-js";
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
 import { Asset, requestPermissionsAsync } from "expo-media-library";
@@ -31,8 +31,6 @@ import { selectBackgroundColor } from "@/lib/util/selectRightColor";
 const CARD_WIDTH = 1080;
 const CARD_HEIGHT = 1920;
 
-
-
 export default function ShareReview({
     reviewData,
     palette,
@@ -43,9 +41,12 @@ export default function ShareReview({
     const insets = useSafeAreaInsets();
     const router = useRouter();
 
+    const [mode, setMode] = useState<"classical" | "modern">("classical");
+
     const [colorOne, setColorOne] = useState(
         selectBackgroundColor(palette).background,
     );
+    const [colorText, setColorText] = useState("#eee");
     const [colorTwo, setColorTwo] = useState(
         selectBackgroundColor(palette).background,
     );
@@ -168,6 +169,24 @@ Comentário: ${reviewData.review}`;
         fetchColors();
     }, [reviewData.album]);
 
+    
+    useEffect(() => {
+        async function updateColors() {
+            const luminance = chroma(colorOne).luminance();
+            console.log("Palette recebida:", luminance);
+
+            if (luminance < 0.5) {
+                setColorText("#eee");
+            } else {
+                setColorText("#161718");
+            }
+            
+        }
+
+
+        updateColors();
+    }, [colorOne]);
+
     return (
         <>
             {/* Card offscreen em resolução full */}
@@ -184,10 +203,12 @@ Comentário: ${reviewData.review}`;
                 pointerEvents="none"
             >
                 <ReviewCard
+                    mode={mode}
                     reviewData={reviewData}
                     albumData={reviewData.album}
                     colorOne={colorOne}
                     colorTwo={colorTwo}
+                    colorText={colorText}
                     width={CARD_WIDTH}
                     extraType={extraType}
                     extraData={extraData}
@@ -217,12 +238,38 @@ Comentário: ${reviewData.review}`;
                 showsVerticalScrollIndicator={false}
             >
                 <View style={styles.content}>
+                    <View style={styles.selector}>
+                        <Pressable
+                            style={[
+                                styles.selectBtn,
+                                mode === "classical" && styles.selectBtnActive,
+                            ]}
+                            onPress={() => setMode("classical")}
+                        >
+                            <TextDefault style={styles.selectText}>
+                                Clássico
+                            </TextDefault>
+                        </Pressable>
+                        <Pressable
+                            style={[
+                                styles.selectBtn,
+                                mode === "modern" && styles.selectBtnActive,
+                            ]}
+                            onPress={() => setMode("modern")}
+                        >
+                            <TextDefault style={styles.selectText}>
+                                Moderno
+                            </TextDefault>
+                        </Pressable>
+                    </View>
                     <View style={styles.previewWrapper}>
                         <ReviewCard
+                            mode={mode}
                             reviewData={reviewData}
                             albumData={reviewData.album}
                             colorOne={colorOne}
                             colorTwo={colorTwo}
+                            colorText={colorText}
                             width={312}
                             extraType={extraType}
                             extraData={extraData}
@@ -265,7 +312,7 @@ Comentário: ${reviewData.review}`;
                     {(hasComment || hasFavorites) && (
                         <View
                             style={{
-                                marginTop: 16,
+                                // marginTop: 8,
                                 width: "100%",
                                 justifyContent: "center",
                             }}
@@ -377,7 +424,7 @@ Comentário: ${reviewData.review}`;
                         style={{
                             flexDirection: "row",
                             gap: 8,
-                            marginTop: 16,
+                            // marginTop: 16,
                         }}
                     >
                         <View style={{ alignItems: "center", width: 48 }}>
@@ -474,12 +521,12 @@ Comentário: ${reviewData.review}`;
                     </View>
                 </View>
 
+            </ScrollView>
                 {isLoading && (
                     <View style={styles.loadingOverlay}>
                         <ActivityIndicator size="large" color="#8065ef" />
                     </View>
                 )}
-            </ScrollView>
         </>
     );
 }
@@ -497,6 +544,31 @@ const styles = StyleSheet.create({
         alignItems: "center",
         gap: 16,
         marginBottom: 100,
+    },
+    selector: {
+        width: "100%",
+        flexDirection: "row",
+        justifyContent: "center",
+        alignItems: "center",
+        gap: 8,
+        paddingHorizontal: 16,
+    },
+    selectBtn: {
+        paddingVertical: 6,
+        paddingHorizontal: 14,
+        borderRadius: 32,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 6,
+        borderColor: "#282828",
+        borderWidth: 1,
+    },
+    selectBtnActive: {
+        backgroundColor: "#8065ef",
+    },
+    selectText: {
+        color: "#eee",
+        fontSize: 12,
     },
     previewWrapper: {
         borderRadius: 16,
@@ -545,7 +617,7 @@ const styles = StyleSheet.create({
         width: "100%",
         flexDirection: "row",
         justifyContent: "center",
-        gap: 12,
+        gap: 8,
         flexWrap: "nowrap",
         paddingHorizontal: 16,
     },

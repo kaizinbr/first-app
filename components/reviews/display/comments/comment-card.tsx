@@ -47,7 +47,7 @@ export default function CommentCard({
     refreshComments: () => void;
 }) {
     const { data: session, isPending } = authClient.useSession();
-    console.log("Rendering CommentCard with data:", session);
+    // console.log("Rendering CommentCard with data:", session);
     const router = useRouter();
 
     const insets = useSafeAreaInsets();

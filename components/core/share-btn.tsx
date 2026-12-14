@@ -1,6 +1,9 @@
 import * as React from "react";
 import { View, Text, StyleSheet, Pressable, Share, Alert } from "react-native";
-import { ShareIcon } from '@solar-icons/react-native/bold/share';
+import { ShareIcon } from "@solar-icons/react-native/bold/share";
+import { ForwardRightIcon } from "@solar-icons/react-native/outline/forward-right";
+import { ForwardRightIcon as FowardBoldIcon } from "@solar-icons/react-native/bold/forward-right";
+
 
 export default function ShareBtn({ type, url }: { type: string; url: string }) {
     const onShare = async () => {
@@ -25,7 +28,7 @@ export default function ShareBtn({ type, url }: { type: string; url: string }) {
 
     return (
         <Pressable style={styles.confBtn} onPress={onShare}>
-            <ShareIcon size={24} color="#eee" />
+            <FowardBoldIcon size={24} color="#eee" />
         </Pressable>
     );
 }
@@ -52,13 +55,16 @@ export function ShareSmBtn({ url }: { url: string }) {
     };
 
     return (
-        <Pressable style={{
-        justifyContent: "center",
-        alignItems: "flex-end",
-        zIndex: 9999,
-        position: "relative",
-    }} onPress={onShare}>
-            <ShareIcon size={20} color="#888" />
+        <Pressable
+            style={{
+                justifyContent: "center",
+                alignItems: "flex-end",
+                zIndex: 9999,
+                position: "relative",
+            }}
+            onPress={onShare}
+        >
+            <ForwardRightIcon size={20} color="#888" />
         </Pressable>
     );
 }

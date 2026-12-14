@@ -90,7 +90,7 @@ export default function Tracklist({ albumTracks }: { albumTracks: Track[] }) {
                             track={track}
                             onPress={() => {
                                 router.push({
-                                    pathname: `/(app)/(tabs)/(ahome)/track/[id]`,
+                                    pathname: `/track/[id]`,
                                     params: { id: track.id },
                                 });
                             }}

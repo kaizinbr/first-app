@@ -13,7 +13,10 @@ import { Image } from "expo-image";
 export function ResultUserBtn({ data }: { data: UserProfile }) {
     const router = useRouter();
     const handlePress = () => {
-        router.navigate(`/user/${data.id}`);
+        router.push({
+            pathname: `/user/[id]`,
+            params: { id: data.id, from: "search" },
+        });
     };
     return (
         <Pressable
@@ -36,7 +39,10 @@ export function ResultArtistBtn({ data }: { data: Artist }) {
     const router = useRouter();
 
     const handlePress = () => {
-        router.navigate(`/artist/${data.id}`);
+        router.push({
+            pathname: `/artist/[id]`,
+            params: { id: data.id, from: "search" },
+        });
     };
 
     return (
@@ -68,7 +74,7 @@ export function ResultAlbumBtn({ data }: { data: Album }) {
     const handlePress = () => {
         router.push({
             pathname: `/album/[id]`,
-            params: { id: data.id },
+            params: { id: data.id, from: "search" },
         });
     };
     return (
@@ -103,7 +109,10 @@ export function ResultTrackBtn({ data }: { data: Track }) {
     const router = useRouter();
 
     const handlePress = () => {
-        router.navigate(`/album/${data.album.id}`);
+        router.push({
+            pathname: `/album/[id]`,
+            params: { id: data.album.id, from: "search" },
+        });
     };
 
     return (
